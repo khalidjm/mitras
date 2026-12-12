@@ -349,7 +349,8 @@ function startEvent(ev) {
   banner(ev === 'endless' ? 'الموجة 1' : 'العملاق قادم!'); sfx('boss');
   tab = 'army'; panelHTML = ''; drawPanel();
 }
-$('#quit').onclick = () => { // leave an event battle early, keeping the points earned so far
+$('#quit').addEventListener('pointerdown', () => setTimeout(quitEvent)); // on touch: a click can be lost on iPhone
+function quitEvent() { // leave an event battle early, keeping the points earned so far
   if (B.mode === 'camp' || B.phase === 'done') return;
   if (!confirm('تنسحب؟ تاخذ النقاط اللي جمعتها لحد هسه.')) return;
   closeOv(); B.quit = 1; B.phase = 'lost'; onEnd();
