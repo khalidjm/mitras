@@ -57,7 +57,10 @@ $('#skbar').addEventListener('pointerdown', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.cast) castSkill(S, B, b.dataset.cast);
   else if (b.dataset.auto) { S.auto = !S.auto; save(); }
-  else if (b.dataset.tab) setTab(b.dataset.tab);
+  else if (b.dataset.tab) { // empty slot: equip a spare skill, or show where new ones come from
+    if (SKIDS.some(id => S.sk[id] && !S.skEq.includes(id))) setTab('skills');
+    else { setTab('chests'); banner('قابلية ثانية تطلع من صندوق القابليات'); }
+  }
   skillBar();
 });
 
@@ -91,7 +94,7 @@ function setTab(id) {
   if (t.lock && !unlocked(S, t.lock)) { banner(`${t.n} تنفتح بالمرحلة ${UNLOCK[t.lock]}`); return; }
   tab = id; evView = ''; panelHTML = ''; drawPanel(); $('#panel').scrollTop = 0;
 }
-$('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setTab(b.dataset.tab); });
+$('#tabs').addEventListener('pointerdown', e => // on touch, not click: a click is lost if the bar redraws mid-tap { const b = e.target.closest('button'); if (b) setTab(b.dataset.tab); });
 
 // ---------------- panel content ----------------
 function armyTab() {
