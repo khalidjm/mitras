@@ -29,5 +29,48 @@ const ICON_SVG = {
   cmd: '<path d="M12 2l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 15.3 6.8 18.1l1-5.8L3.5 8.2l5.9-.8z"/><path d="M5 20h14v2.5H5z"/>',
   wall: '<path d="M2 4h9v4H2zM13 4h9v4h-9zM2 10h4v4H2zM8 10h8v4H8zM18 10h4v4h-4zM2 16h9v4H2zM13 16h9v4h-9z"/>',
   chest: '<path d="M3 10a9 5 0 0 1 18 0v2H3z" opacity=".7"/><rect x="3" y="12" width="18" height="9" rx="1.5"/><rect x="10" y="10" width="4" height="5" rx="1" fill="#fff" opacity=".5"/>',
+  // general
+  plus: '<path d="M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z"/>',
+  lock: '<rect x="4" y="10" width="16" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3h-3V7a2 2 0 0 0-4 0v3z"/>',
+  q: '<path d="M12 2a6 6 0 0 1 6 6c0 3-2.5 4-3.5 5-.6.6-.5 1.5-.5 2h-4c0-1.5 0-3 1.5-4.5 1-1 2.5-1.5 2.5-2.5a2 2 0 0 0-4 0H6a6 6 0 0 1 6-6z"/><circle cx="12" cy="20" r="2.2"/>',
+  auto: '<path d="M12 3a9 9 0 0 1 8.5 6h2.5l-4 5-4-5h2.6A6 6 0 0 0 6.3 9.9L3.6 8.5A9 9 0 0 1 12 3z"/><path d="M12 21a9 9 0 0 1-8.5-6H1l4-5 4 5H6.4a6 6 0 0 0 11.3 1.1l2.7 1.4A9 9 0 0 1 12 21z"/><path d="M13 7l-4 6h3l-1 4 4-6h-3z"/>',
+  gift: '<rect x="3" y="9" width="18" height="4" rx="1"/><rect x="4.5" y="13" width="15" height="9" rx="1"/><rect x="10.5" y="9" width="3" height="13" fill="#fff" opacity=".45"/><path d="M12 9C10 4 6 4 6 6.5S10 9 12 9zM12 9c2-5 6-5 6-2.5S14 9 12 9z"/>',
+  medal: '<path d="M7 1h4l2 6H9zM13 1h4l-2 6h-2z" opacity=".6"/><circle cx="12" cy="15" r="7"/><path d="M12 10.5l1.4 2.9 3.1.4-2.3 2.2.6 3.1-2.8-1.5-2.8 1.5.6-3.1-2.3-2.2 3.1-.4z" fill="#fff" opacity=".5"/>',
+  gear: '<circle cx="12" cy="12" r="7.5"/><rect x="10.5" y="1" width="3" height="22" rx="1"/><rect x="10.5" y="1" width="3" height="22" rx="1" transform="rotate(45 12 12)"/><rect x="10.5" y="1" width="3" height="22" rx="1" transform="rotate(90 12 12)"/><rect x="10.5" y="1" width="3" height="22" rx="1" transform="rotate(135 12 12)"/><circle cx="12" cy="12" r="3.2" fill="#fff" opacity=".5"/>',
+  refresh: '<path d="M12 3a9 9 0 1 0 9 9h-3.2A5.8 5.8 0 1 1 12 6.2V9.5l5-4.7L12 0z"/>',
+  check: '<path d="M2 12.5 5 9.5l4.5 4.5L19 4.5l3 3L9.5 20z"/>',
+  dot: '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="12" cy="12" r="3"/>',
+  gem: '<path d="M6 3h12l4 6-10 13L2 9z"/><path d="M2 9h20M8.5 3 7 9l5 13 5-13-1.5-6" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.2"/>',
+  trophy: '<path d="M6 2h12v6a6 6 0 0 1-12 0z"/><path d="M6 4H2.5c0 4 1.5 6 4 6.5M18 4h3.5c0 4-1.5 6-4 6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="10.5" y="13" width="3" height="5"/><rect x="6.5" y="18" width="11" height="4" rx="1"/>',
+  perk: '<path d="M12 1c.8 5 3 7.2 8 8-5 .8-7.2 3-8 8-.8-5-3-7.2-8-8 5-.8 7.2-3 8-8z"/><path d="M19 14c.4 2.4 1.5 3.6 4 4-2.5.4-3.6 1.6-4 4-.4-2.4-1.5-3.6-4-4 2.5-.4 3.6-1.6 4-4z" opacity=".7"/>',
+  heart: '<path d="M12 21 3.5 12.5A5 5 0 0 1 12 6a5 5 0 0 1 8.5 6.5z"/>',
+  coin: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="1.6"/>',
+  snd0: '<path d="M3 9h4l6-5v16l-6-5H3z"/><path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+  snd1: '<path d="M3 9h4l6-5v16l-6-5H3z"/><path d="M16.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  snd2: '<path d="M3 9h4l6-5v16l-6-5H3z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  // tabs
+  tab_army: '<g transform="rotate(45 12 12)"><rect x="11" y="1" width="2" height="14"/><rect x="8" y="15" width="8" height="2" rx="1"/><rect x="11" y="17" width="2" height="5" rx="1"/></g><g transform="rotate(-45 12 12)"><rect x="11" y="1" width="2" height="14"/><rect x="8" y="15" width="8" height="2" rx="1"/><rect x="11" y="17" width="2" height="5" rx="1"/></g>',
+  tab_fort: '<path d="M4 2h3v3h2.5V2h5v3H17V2h3v7l-2 2v11H6V11L4 9z"/><rect x="10" y="15" width="4" height="7" rx="2" fill="#000" opacity=".35"/>',
+  tab_ev: '<rect x="3" y="2" width="2.5" height="20" rx="1"/><path d="M5.5 3h14l-3 4.5 3 4.5h-14z"/>',
+  tab_tasks: '<rect x="4" y="3" width="16" height="19" rx="2"/><rect x="8" y="1" width="8" height="4" rx="1"/><path d="M7.5 13l2.5 2.5 6-6" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="2.2"/>',
+  // prestige
+  pr_fire: '<path d="M9 22V10c0-4 1.5-7 3-8 1.5 1 3 4 3 8v12z"/><rect x="8" y="17" width="8" height="5" rx="1" opacity=".6"/>',
+  pr_loot: '<path d="M9 2h6l-1.5 3.5h-3z"/><path d="M10 6h4c4 3 7 7 7 11 0 3-2 5-5 5H8c-3 0-5-2-5-5 0-4 3-8 7-11z"/><path d="M12 10v9M10 12.5c0-1 4-1 4 .8s-4 1-4 2.8 4 1.4 4 .4" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.4"/>',
+  pr_purse: '<ellipse cx="12" cy="18" rx="8" ry="3"/><ellipse cx="12" cy="13.5" rx="8" ry="3" opacity=".8"/><ellipse cx="12" cy="9" rx="8" ry="3"/><ellipse cx="12" cy="9" rx="5" ry="1.6" fill="#fff" opacity=".35"/>',
+  pr_cool: '<path d="M5 2h14v2h-1.5c0 4-3.5 6-3.5 8s3.5 4 3.5 8H19v2H5v-2h1.5c0-4 3.5-6 3.5-8S6.5 8 6.5 4H5z"/>',
+  pr_drill: '<rect x="1" y="9" width="3" height="6" rx="1"/><rect x="4" y="6" width="4" height="12" rx="1"/><rect x="8" y="10.5" width="8" height="3"/><rect x="16" y="6" width="4" height="12" rx="1"/><rect x="20" y="9" width="3" height="6" rx="1"/>',
+  pr_night: '<path d="M15 2a10 10 0 1 0 7 15A8 8 0 0 1 15 2z"/>',
+  pr_crit: '<path d="M1 12c3-5 7-7.5 11-7.5S20 7 23 12c-3 5-7 7.5-11 7.5S4 17 1 12z"/><circle cx="12" cy="12" r="4" fill="#fff" opacity=".5"/><circle cx="12" cy="12" r="2"/>',
+  // endless picks
+  ep_lives: '<rect x="2" y="6" width="20" height="15" rx="2"/><path d="M9 3h6v3h-2V5h-2v1H9z"/><path d="M10.5 9.5h3v3h3v3h-3v3h-3v-3h-3v-3h3z" fill="#fff" opacity=".55"/>',
+  ep_slow: '<path d="M1 12h22M5 8l4 8M9 8l-4 8M15 8l4 8M19 8l-4 8" stroke="currentColor" stroke-width="2"/>',
+  ep_cool: '<path d="M3 9h14v6a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 2c-1 2 1 3 0 5M11 2c-1 2 1 3 0 5" fill="none" stroke="currentColor" stroke-width="1.6"/>',
+  // events
+  ev_endless: '<path d="M6.5 7.5c3 0 5 4.5 5.5 4.5s2.5-4.5 5.5-4.5a4.5 4.5 0 0 1 0 9c-3 0-5-4.5-5.5-4.5s-2.5 4.5-5.5 4.5a4.5 4.5 0 0 1 0-9z" fill="none" stroke="currentColor" stroke-width="2.6"/>',
+  ev_mega: '<path d="M12 2a9 9 0 0 0-9 9c0 3 1.5 5 3 6v4h12v-4c1.5-1 3-3 3-6a9 9 0 0 0-9-9z"/><circle cx="8.5" cy="11.5" r="2.3" fill="#000" opacity=".5"/><circle cx="15.5" cy="11.5" r="2.3" fill="#000" opacity=".5"/><path d="M10 21v-3M14 21v-3" stroke="#000" stroke-opacity=".5" stroke-width="1.5"/>',
+  ev_fac: '<path d="M2 22V10l6 3.5V10l6 3.5V4h3V2h3v20z"/><rect x="5" y="16" width="3" height="3" fill="#fff" opacity=".45"/><rect x="11" y="16" width="3" height="3" fill="#fff" opacity=".45"/>',
 };
+// same pictures under more names
+Object.assign(ICON_SVG, { tab_skills: ICON_SVG.perk, tab_chests: ICON_SVG.chest, tab_pr: ICON_SVG.medal, pr_lives: ICON_SVG.heart, pr_base: ICON_SVG.wall,
+  ep_dmg: ICON_SVG.pr_fire, ep_wall: ICON_SVG.wall, ep_crit: ICON_SVG.marks });
 const icon = (id, fallback) => ICON_SVG[id] ? `<svg viewBox="0 0 24 24" fill="currentColor">${ICON_SVG[id]}</svg>` : fallback;

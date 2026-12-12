@@ -23,7 +23,7 @@ function audioInit() {
   MUS.next = a.currentTime + .15; MUS.timer = setInterval(musTick, 70);
 }
 function applyMode() {
-  $('#snd').textContent = ['🔇', '🔈', '🔊'][SND.mode];
+  $('#snd').innerHTML = icon('snd' + SND.mode, ['🔇', '🔈', '🔊'][SND.mode]);
   if (!SND.ctx) return;
   const t = SND.ctx.currentTime;
   SND.master.gain.setTargetAtTime(SND.mode ? 1 : 0, t, .05);

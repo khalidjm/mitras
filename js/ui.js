@@ -34,9 +34,9 @@ function hud() {
     $('#lvN').textContent = `باقي ${Math.max(0, 60 - B.t).toFixed(0)} ثانية · ضربت ${(B.megaDmg / M.max * 100).toFixed(1)}%`;
     $('#prog i').style.width = (left / M.max * 100).toFixed(1) + '%';
   }
-  $('#lives').textContent = '♥ ' + B.lives;
-  $('#cash').textContent = '● ' + fmt(S.cash);
-  $('#gems').textContent = '◆ ' + fmt(S.gems);
+  $('#lives').innerHTML = icon('heart', '♥') + ' ' + B.lives;
+  $('#cash').innerHTML = icon('coin', '●') + ' ' + fmt(S.cash);
+  $('#gems').innerHTML = icon('gem', '◆') + ' ' + fmt(S.gems);
   $('#dps').textContent = fmt(armyDps(S) * battleM(B)) + ' dmg/s' + (S.vets ? `  ★${S.vets}` : '');
   skillBar();
 }
@@ -46,11 +46,11 @@ function skillBar() {
   let h = '';
   for (let i = 0; i < skSlots(S); i++) {
     const id = S.skEq[i];
-    if (!id) { h += `<button class="sk empty" data-tab="skills">+</button>`; continue; }
+    if (!id) { h += `<button class="sk empty" data-tab="skills">${icon('plus', '+')}</button>`; continue; }
     const cd = B.cd[id] || 0, tot = skCd(S, B, id), pct = cd > 0 ? cd / tot * 100 : 0;
     h += `<button class="sk${cd > 0 ? ' cool' : ' ready'}" data-cast="${id}" style="--c:${SK[id].c};--p:${pct}%"><span>${icon(id, SK[id].n.split(' ')[0])}</span>${cd > 0 ? `<b>${Math.ceil(cd)}</b>` : ''}</button>`;
   }
-  if (unlocked(S, 'auto')) h += `<button class="sk auto${S.auto ? ' on' : ''}" data-auto="1"><span>أوتو</span></button>`;
+  if (unlocked(S, 'auto')) h += `<button class="sk auto${S.auto ? ' on' : ''}" data-auto="1"><span>${icon('auto', 'أوتو')}</span></button>`;
   if (el.dataset.h !== h) { el.innerHTML = h; el.dataset.h = h; }
 }
 $('#skbar').addEventListener('pointerdown', e => {
@@ -81,7 +81,7 @@ function badge(id) {
 function drawTabs() {
   const h = TABS.map(t => {
     const lock = t.lock && !unlocked(S, t.lock);
-    return `<button class="tab${tab === t.id ? ' on' : ''}${lock ? ' lock' : ''}" data-tab="${t.id}"><i>${lock ? '🔒' : t.i}</i>${t.n}${!lock && badge(t.id) ? '<em></em>' : ''}</button>`;
+    return `<button class="tab${tab === t.id ? ' on' : ''}${lock ? ' lock' : ''}" data-tab="${t.id}"><i>${lock ? icon('lock', '🔒') : icon('tab_' + t.id, t.i)}</i>${t.n}${!lock && badge(t.id) ? '<em></em>' : ''}</button>`;
   }).join('');
   const el = $('#tabs');
   if (el.dataset.h !== h) { el.innerHTML = h; el.dataset.h = h; }
@@ -100,7 +100,7 @@ function armyTab() {
     const s = S.slots[k];
     if (!s) {
       const open = nextSlot(S) === k, c = slotCost(S, k);
-      h += `<div class="row">${ic('+', '#3a332b')}<div class="mid"><b>${open ? 'وحدة جديدة' : 'مقفول'}</b><small>${open ? 'تختار وحدة من اثنين' : 'افتح اللي قبله أول'}</small></div>${open ? (S.offer ? btn('offer', 'اختار', '', true) : btn('slot:' + k, fmt(c), 'فتح', S.cash >= c)) : ''}</div>`;
+      h += `<div class="row">${ic(icon('plus', '+'), '#3a332b')}<div class="mid"><b>${open ? 'وحدة جديدة' : 'مقفول'}</b><small>${open ? 'تختار وحدة من اثنين' : 'افتح اللي قبله أول'}</small></div>${open ? (S.offer ? btn('offer', 'اختار', '', true) : btn('slot:' + k, fmt(c), 'فتح', S.cash >= c)) : ''}</div>`;
       continue;
     }
     const ut = UT[s.t], c = unitCost(S, k), st = stars(s.l), cl = (S.cards[s.t] && S.cards[s.t].lv) || 0;
@@ -119,14 +119,14 @@ function skillsTab() {
   let h = `<div class="sec">الأماكن المجهّزة (${skSlots(S)} من 3)</div><div class="eq">`;
   for (let i = 0; i < 3; i++) {
     const id = S.skEq[i], open = i < skSlots(S);
-    h += `<div class="eqs">${open ? (id ? ic(icon(id, SK[id].n[0]), SK[id].c) + `<small>${SK[id].n}</small>` : ic('+', '#3a332b') + '<small>فارغ</small>') : ic('🔒', '#2a241e') + `<small>المرحلة ${i === 1 ? UNLOCK.sk2 : UNLOCK.sk3}</small>`}</div>`;
+    h += `<div class="eqs">${open ? (id ? ic(icon(id, SK[id].n[0]), SK[id].c) + `<small>${SK[id].n}</small>` : ic(icon('plus', '+'), '#3a332b') + '<small>فارغ</small>') : ic(icon('lock', '🔒'), '#2a241e') + `<small>المرحلة ${i === 1 ? UNLOCK.sk2 : UNLOCK.sk3}</small>`}</div>`;
   }
   h += `</div>`;
-  if (unlocked(S, 'auto')) h += `<div class="row">${ic('A', S.auto ? '#5fbf5a' : '#3a332b')}<div class="mid"><b>القابليات التلقائية</b><small>ترمي القابليات وحدها بالوقت المناسب</small></div>${btn('auto', S.auto ? 'شغّال' : 'طافي', '', true, S.auto ? '' : 'alt')}</div>`;
+  if (unlocked(S, 'auto')) h += `<div class="row">${ic(icon('auto', 'A'), S.auto ? '#5fbf5a' : '#3a332b')}<div class="mid"><b>القابليات التلقائية</b><small>ترمي القابليات وحدها بالوقت المناسب</small></div>${btn('auto', S.auto ? 'شغّال' : 'طافي', '', true, S.auto ? '' : 'alt')}</div>`;
   h += `<div class="sec">قابلياتك</div>`;
   for (const id of SKIDS) {
     const k = S.sk[id], sk = SK[id];
-    if (!k) { h += `<div class="row dim">${ic('?', '#2a241e')}<div class="mid"><b>${sk.n}</b><small>${sk.d}</small><small>تطلع من صندوق القابليات</small></div></div>`; continue; }
+    if (!k) { h += `<div class="row dim">${ic(icon('q', '?'), '#2a241e')}<div class="mid"><b>${sk.n}</b><small>${sk.d}</small><small>تطلع من صندوق القابليات</small></div></div>`; continue; }
     const need = skNeed(k.lv), eqd = S.skEq.indexOf(id);
     let bs = '';
     for (let i = 0; i < skSlots(S); i++) bs += `<button class="mini${eqd === i ? ' on' : ''}" data-act="eq:${i}:${id}">${i + 1}</button>`;
@@ -137,10 +137,10 @@ function skillsTab() {
 function chestsTab() {
   let h = `<p class="hint">الجواهر ◆ تجيك من الفوز والزعماء والمدن والمهام والأحداث. ماكو شي بفلوس حقيقية.</p>`;
   const fr = Math.max(0, S.freeT - Date.now());
-  h += `<div class="row">${ic('🎁', '#5fbf5a')}<div class="mid"><b>صندوق مجاني</b><small>صندوق جنود كل 4 ساعات</small></div>${fr ? `<button class="buy off"><small>بعد</small>${hms(fr / 1000)}</button>` : btn('chest:unit:free', 'افتح', '', true)}</div>`;
+  h += `<div class="row">${ic(icon('gift', '🎁'), '#5fbf5a')}<div class="mid"><b>صندوق مجاني</b><small>صندوق جنود كل 4 ساعات</small></div>${fr ? `<button class="buy off"><small>بعد</small>${hms(fr / 1000)}</button>` : btn('chest:unit:free', 'افتح', '', true)}</div>`;
   for (const t of ['unit', 'skill', 'wall']) {
     const ch = CHEST[t], open = unlocked(S, ch.need);
-    if (!open) { h += `<div class="row dim">${ic('🔒', '#2a241e')}<div class="mid"><b>${ch.n}</b><small>ينفتح بالمرحلة ${UNLOCK[ch.need]}</small></div></div>`; continue; }
+    if (!open) { h += `<div class="row dim">${ic(icon('lock', '🔒'), '#2a241e')}<div class="mid"><b>${ch.n}</b><small>ينفتح بالمرحلة ${UNLOCK[ch.need]}</small></div></div>`; continue; }
     h += `<div class="row">${ic(icon('chest', '▣'), ch.c)}<div class="mid"><b>${ch.n}</b>${S.chests[t] ? `<span class="lv">عندك ${S.chests[t]}</span>` : ''}<small>${ch.d}</small></div>${S.chests[t] ? btn(`chest:${t}:stock`, 'افتح', 'مجاني', true) : btn(`chest:${t}:gems`, ch.cost + ' ◆', 'شراء', S.gems >= ch.cost)}</div>`;
   }
   h += `<div class="sec">بطاقات الجنود</div><div class="grid">`;
@@ -169,7 +169,7 @@ function prTab() {
   h += `</div>`;
   for (const k of PRIDS) {
     const p = PR[k], lv = prM(S, k), cost = prCost(S, k), max = lv >= p.max;
-    h += `<div class="row">${ic('✪', '#c09030')}<div class="mid"><b>${p.n}</b><span class="lv">${lv}/${p.max}</span><small>${p.d}</small></div>${max ? '<button class="buy max">MAX</button>' : btn('pr:' + k, cost + ' ✪', 'شراء', S.medals >= cost)}</div>`;
+    h += `<div class="row">${ic(icon('pr_' + k, '✪'), '#c09030')}<div class="mid"><b>${p.n}</b><span class="lv">${lv}/${p.max}</span><small>${p.d}</small></div>${max ? '<button class="buy max">MAX</button>' : btn('pr:' + k, cost + ' ✪', 'شراء', S.medals >= cost)}</div>`;
   }
   return h;
 }
@@ -186,7 +186,7 @@ function evTab() {
   for (const ev of ['endless', 'mega', 'fac']) {
     const E = EVENTS[ev], st = S.ev[ev];
     const extra = ev === 'endless' ? `أحسن موجة: ${st.best}` : ev === 'mega' ? `العملاق ${st.n + 1} · صحته ${st.max ? (st.hp / st.max * 100).toFixed(1) + '%' : '100%'}` : `الإنتاج: ${fmt(st.prod)} · ${fmt(facRate(st))}/ث`;
-    h += `<div class="evc" style="--c:${E.c}"><b>${E.n}</b><span class="lv">النقاط ${st.pts}</span><small>${E.d}</small><small>${extra}</small>${tierRow(ev)}<button class="go" data-act="${ev === 'fac' ? 'facview' : 'play:' + ev}">${ev === 'fac' ? 'افتح الورشة' : 'العب'}</button></div>`;
+    h += `<div class="evc" style="--c:${E.c}">${ic(icon('ev_' + ev, ''), E.c)}<b>${E.n}</b><span class="lv">النقاط ${st.pts}</span><small>${E.d}</small><small>${extra}</small>${tierRow(ev)}<button class="go" data-act="${ev === 'fac' ? 'facview' : 'play:' + ev}">${ev === 'fac' ? 'افتح الورشة' : 'العب'}</button></div>`;
   }
   return h;
 }
@@ -195,26 +195,26 @@ function facView() {
   let h = `<button class="buy alt back" data-act="evback">رجوع</button><div class="prbox"><div class="big">⚙ ${fmt(F.prod)}</div><p>${fmt(facRate(F))} بالثانية · مضاعف ×${F.mult.toFixed(2)} · النقاط ${F.pts}</p></div>`;
   LINES.forEach((L, i) => {
     const lv = F.lines[i], c = lineCost(i, lv), ok = i === 0 || F.lines[i - 1] > 0;
-    h += `<div class="row${ok ? '' : ' dim'}">${ic('⚙', '#3a8a6a')}<div class="mid"><b>${L.n}</b><span class="lv">Lv.${lv}</span><small>${fmt(lineOut(F, i))}/ث · المضاعفة الجاية بالمستوى ${(Math.floor(lv / 25) + 1) * 25}</small><div class="bar"><i style="width:${lv % 25 / 25 * 100}%"></i></div></div>${ok ? btn('fac:' + i, fmt(c), 'ترقية', F.prod >= c, 'hold') : ''}</div>`;
+    h += `<div class="row${ok ? '' : ' dim'}">${ic(icon('gear', '⚙'), '#3a8a6a')}<div class="mid"><b>${L.n}</b><span class="lv">Lv.${lv}</span><small>${fmt(lineOut(F, i))}/ث · المضاعفة الجاية بالمستوى ${(Math.floor(lv / 25) + 1) * 25}</small><div class="bar"><i style="width:${lv % 25 / 25 * 100}%"></i></div></div>${ok ? btn('fac:' + i, fmt(c), 'ترقية', F.prod >= c, 'hold') : ''}</div>`;
   });
   const rm = retoolMult(F);
-  h += `<div class="row">${ic('↻', '#c09030')}<div class="mid"><b>تطوير الورشة</b><small>يرجّع الخطوط للصفر ويخلي المضاعف ×${rm.toFixed(2)} (يحتاج 100K إنتاج كلي وزيادة 20%)</small></div>${btn('retool', 'طوّر', '', F.total >= 1e5 && rm >= F.mult * 1.2)}</div>`;
+  h += `<div class="row">${ic(icon('refresh', '↻'), '#c09030')}<div class="mid"><b>تطوير الورشة</b><small>يرجّع الخطوط للصفر ويخلي المضاعف ×${rm.toFixed(2)} (يحتاج 100K إنتاج كلي وزيادة 20%)</small></div>${btn('retool', 'طوّر', '', F.total >= 1e5 && rm >= F.mult * 1.2)}</div>`;
   return h;
 }
 function tasksTab() {
   let h = `<div class="sec">مهام اليوم (${TASK_GEMS} ◆ لكل وحدة)</div>`;
   for (const t of TASKS) {
     const p = Math.min(t.goal, S.daily.prog[t.id] || 0), done = S.daily.claimed[t.id];
-    h += `<div class="row${done ? ' dim' : ''}">${ic(done ? '✓' : '•', done ? '#5fbf5a' : '#3a332b')}<div class="mid"><b>${t.n}</b><div class="bar"><i style="width:${p / t.goal * 100}%"></i></div><small>${p}/${t.goal}</small></div>${done ? '' : btn('task:' + t.id, 'استلم', '', p >= t.goal)}</div>`;
+    h += `<div class="row${done ? ' dim' : ''}">${ic(icon(done ? 'check' : 'dot', '•'), done ? '#5fbf5a' : '#3a332b')}<div class="mid"><b>${t.n}</b><div class="bar"><i style="width:${p / t.goal * 100}%"></i></div><small>${p}/${t.goal}</small></div>${done ? '' : btn('task:' + t.id, 'استلم', '', p >= t.goal)}</div>`;
   }
   const all = TASKS.every(t => S.daily.claimed[t.id]);
-  h += `<div class="row">${ic('🎁', '#c8902a')}<div class="mid"><b>خلّص كل المهام</b><small>صندوق جنود + 20 ◆</small></div>${S.daily.bonus ? '<button class="buy max">✓</button>' : btn('taskbonus', 'استلم', '', all)}</div>`;
+  h += `<div class="row">${ic(icon('gift', '🎁'), '#c8902a')}<div class="mid"><b>خلّص كل المهام</b><small>صندوق جنود + 20 ◆</small></div>${S.daily.bonus ? '<button class="buy max">✓</button>' : btn('taskbonus', 'استلم', '', all)}</div>`;
   h += `<div class="sec">الإنجازات</div>`;
   for (const a of ACH) {
     const got = S.ach[a.id] || 0, v = achVal(S, a);
-    if (got >= 5) { h += `<div class="row dim">${ic('◆', '#6ad0ff')}<div class="mid"><b>${a.n} · ${ACH_RANK[4]}</b><small>مكتمل</small></div></div>`; continue; }
+    if (got >= 5) { h += `<div class="row dim">${ic(icon('gem', '◆'), '#6ad0ff')}<div class="mid"><b>${a.n} · ${ACH_RANK[4]}</b><small>مكتمل</small></div></div>`; continue; }
     const goal = a.t[got];
-    h += `<div class="row">${ic('★', ['#b07040', '#c0c0c8', '#e0b040', '#a0e0e0', '#6ad0ff'][got])}<div class="mid"><b>${a.n}</b><span class="lv">${got ? ACH_RANK[got - 1] : ''}</span><small>${a.d}: ${fmt(Math.min(v, goal))}/${fmt(goal)}</small><div class="bar"><i style="width:${Math.min(1, v / goal) * 100}%"></i></div></div>${btn('ach:' + a.id, ACH_REW[got] + ' ◆', 'استلم', v >= goal)}</div>`;
+    h += `<div class="row">${ic(icon('trophy', '★'), ['#b07040', '#c0c0c8', '#e0b040', '#a0e0e0', '#6ad0ff'][got])}<div class="mid"><b>${a.n}</b><span class="lv">${got ? ACH_RANK[got - 1] : ''}</span><small>${a.d}: ${fmt(Math.min(v, goal))}/${fmt(goal)}</small><div class="bar"><i style="width:${Math.min(1, v / goal) * 100}%"></i></div></div>${btn('ach:' + a.id, ACH_REW[got] + ' ◆', 'استلم', v >= goal)}</div>`;
   }
   return h;
 }
@@ -290,7 +290,7 @@ function showOffer() {
 }
 function showPerk() {
   const o = nextPerkOffer(S); if (!o || ov.classList.contains('on')) return;
-  const s = S.slots[o.k], c = p => pickCard('✧', UT[s.t].c, PERKS[p].n, PERKS[p].d, `data-perk="${p}"`);
+  const s = S.slots[o.k], c = p => pickCard(icon('perk', '✧'), UT[s.t].c, PERKS[p].n, PERKS[p].d, `data-perk="${p}"`);
   overlay(`<h2>مهارة جديدة</h2><p>${UT[s.t].n} وصل ${stars(s.l)} نجمة. اختار مهارة لآخر هالمدينة:</p><div class="picks">${c(o.a)}${o.b ? c(o.b) : ''}</div>`);
 }
 function showChest(type, r) {
@@ -389,7 +389,7 @@ function loop(now) {
       else if (e === 'kami') { banner('انتحاري كسر السور!', 1.5); shake = 9; sfx('kami'); }
       else if (e === 'gdown') { banner('سقط العملاق!'); shake = 10; sfx('gdown'); }
       else if (e === 'wave') { banner('الموجة ' + B.wave, 1.4); sfx('wave'); }
-      else if (e === 'pick') overlay(`<h2>الموجة ${B.wave} خلصت</h2><p>اختار دعم:</p><div class="picks three">${B.picks.map(p => pickCard('✚', '#c04a3a', p.n, p.d, `data-ep="${p.id}"`)).join('')}</div>`);
+      else if (e === 'pick') overlay(`<h2>الموجة ${B.wave} خلصت</h2><p>اختار دعم:</p><div class="picks three">${B.picks.map(p => pickCard(icon('ep_' + p.id, '✚'), '#c04a3a', p.n, p.d, `data-ep="${p.id}"`)).join('')}</div>`);
     }
     if ((B.phase === 'won' || B.phase === 'lost') && !endPending) { endPending = true; setTimeout(onEnd, 500); }
   }
