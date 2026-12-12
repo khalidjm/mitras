@@ -20,6 +20,7 @@ let bannerT = 0;
 function banner(txt, s = 2.2) { const b = $('#banner'); b.textContent = txt; b.classList.add('on'); bannerT = s; }
 function hud() {
   const i = B.info;
+  $('#quit').hidden = B.mode === 'camp' || B.phase === 'done';
   if (B.mode === 'camp') {
     $('#cityN').textContent = cityInfo(i.c).name;
     $('#lvN').textContent = `المدينة ${i.c} · المرحلة ${i.i} من ${i.len}${i.cityBoss ? ' · زعيم المدينة' : i.boss ? ' · زعيم' : ''}`;
@@ -348,11 +349,16 @@ function startEvent(ev) {
   banner(ev === 'endless' ? 'الموجة 1' : 'العملاق قادم!'); sfx('boss');
   tab = 'army'; panelHTML = ''; drawPanel();
 }
+$('#quit').onclick = () => { // leave an event battle early, keeping the points earned so far
+  if (B.mode === 'camp' || B.phase === 'done') return;
+  if (!confirm('تنسحب؟ تاخذ النقاط اللي جمعتها لحد هسه.')) return;
+  closeOv(); B.quit = 1; B.phase = 'lost'; onEnd();
+};
 let endPending = false;
 function onEnd() {
   if (B.mode !== 'camp') {
     const r = endEvent(S, B); save();
-    const title = B.mode === 'endless' ? `صمدت ${r.wave} موجة` : r.felled ? 'سقط العملاق الأكبر!' : 'انتهى الوقت';
+    const title = B.quit ? `انسحبت` + (B.mode === 'endless' ? ` بعد ${r.wave} موجة` : '') : B.mode === 'endless' ? `صمدت ${r.wave} موجة` : r.felled ? 'سقط العملاق الأكبر!' : 'انتهى الوقت';
     if (r.felled || B.mode === 'endless') sfx('win', r.felled); else sfx('lose');
     overlay(`<h2 class="${r.felled ? 'win' : ''}">${title}</h2>${B.mode === 'mega' ? `<p>شلت ${r.pct.toFixed(1)}% من صحته</p>` : ''}<div class="big">+${r.pts} نقطة</div><p>استلم الجوائز من تبويب الأحداث</p><button data-go="1">رجوع للحملة</button>`);
     B.phase = 'done';

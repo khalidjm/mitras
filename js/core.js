@@ -403,7 +403,7 @@ function offlineGain(S, now) {
 const TIERS = [20, 50, 100, 180, 300, 450, 650, 900, 1200, 1600];
 const TIER_REW = [{ gems: 20 }, { chest: 'unit' }, { gems: 40 }, { chest: 'skill' }, { gems: 60 }, { chest: 'unit', n: 2 }, { gems: 80 }, { chest: 'skill', n: 2 }, { gems: 120 }, { chest: 'unit', n: 3 }];
 const EVENTS = {
-  endless: { n: 'حصار بلا نهاية', d: 'موجات ما تخلص بجيشك الحالي. كل موجة تصمدها تنطيك نقاط، وكل 5 موجات تختار دعم.', c: '#c04a3a' },
+  endless: { n: 'حصار بلا نهاية', d: 'موجات ما تخلص بجيشك الحالي. كل موجة أصعب بوايد من اللي قبلها وتنطيك نقاط أكثر، وكل 5 موجات تختار دعم. تكدر تنسحب بأي وقت وتاخذ نقاطك.', c: '#c04a3a' },
   mega:    { n: 'العملاق الأكبر', d: 'عملاق واحد صحته تبقى طول الأسبوع. كل 1% من صحته تشيله = نقطة. 60 ثانية لكل هجمة.', c: '#7a4ac0' },
   fac:     { n: 'الورشة', d: 'خطوط إنتاج تشتغل حتى وانت طالع. رقّيها، وكل 25 مستوى للخط يضاعف إنتاجه.', c: '#3a8a6a' },
 };
@@ -503,10 +503,11 @@ function newBattle(S) {
   initCooldowns(S, B);
   return B;
 }
+const EW = { hp: .3, grow: 1.3, n: 5, t: .5 }; // endless curve: start health, growth per wave, zombies and seconds added per wave
 function waveInfo(S, w) {
   const b = levelInfo(S.level);
-  return { ...b, mode: 'endless', boss: w % 10 === 0, cityBoss: false, hp: b.hp * .35 * 1.12 ** (w - 1), N: Math.min(260, 14 + 4 * w),
-    T: 16 + w, cpk: 0, p: Math.min(20, 2 + w), giants: w % 10 === 0 ? 1 : 0, specials: SPECIAL_ORDER.slice(0, Math.max(2, b.c - 1)) };
+  return { ...b, mode: 'endless', boss: w % 10 === 0, cityBoss: false, hp: b.hp * EW.hp * EW.grow ** (w - 1), N: Math.min(260, 14 + EW.n * w),
+    T: 16 + EW.t * w, cpk: 0, p: Math.min(20, 2 + w), giants: w % 10 === 0 ? 1 : 0, specials: SPECIAL_ORDER.slice(0, Math.max(2, b.c - 1)) };
 }
 function newEndless(S) {
   const B = baseBattle(S, waveInfo(S, 1), 10);
@@ -895,7 +896,7 @@ function step(S, B, dt) {
     B.endT += dt;
     if (B.endT > .6) {
       if (B.mode === 'endless') {
-        B.pts += B.wave;
+        B.pts += B.wave * 2; // doubled with the steeper curve so a run pays about the same
         if (B.wave % 5 === 0) { const p = ENDLESS_PICKS.slice().sort(() => Math.random() - .5).slice(0, 3); B.picks = p; B.phase = 'pick'; B.ev.push('pick'); }
         else { nextWave(B, S); B.ev.push('wave'); }
       } else B.phase = 'won';
