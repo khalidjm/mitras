@@ -375,6 +375,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) save(
 // ---------------- loop ----------------
 let last = performance.now(), hudT = 0, slowT = 0;
 function loop(now) {
+  requestAnimationFrame(loop); // first, so one bad frame can never stop the game for good
   const real = Math.min(.05, (now - last) / 1000); last = now;
   if (!paused && B.phase === 'play') {
     const n = speed * 2, dt = real * speed / n;
@@ -403,7 +404,6 @@ function loop(now) {
   }
   if (bannerT > 0 && (bannerT -= real) <= 0) $('#banner').classList.remove('on');
   if (now - lastSave > 5000) { lastSave = now; save(); }
-  requestAnimationFrame(loop);
 }
 
 // ---------------- start ----------------

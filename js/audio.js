@@ -107,7 +107,7 @@ const SFX = {
   wave() { const t = SND.ctx.currentTime; tone(t, { f: 440, type: "square", peak: .08, dec: .15 }); tone(t + .15, { f: 660, type: "square", peak: .08, dec: .25 }); },
   lose() { const t = SND.ctx.currentTime; [392, 370, 349, 262].forEach((f, i) => tone(t + i * .22, { f, peak: .11, dec: .3 })); tone(t + .88, { f: 131, type: 'triangle', peak: .2, dec: .8 }); },
 };
-sfx = (name, arg) => { if (SND.ctx && SND.mode && SND.ctx.state === "running" && SFX[name]) SFX[name](arg); };
+sfx = (name, arg) => { try { if (SND.ctx && SND.mode && SND.ctx.state === "running" && SFX[name]) SFX[name](arg); } catch (e) { console.warn(e); } }; // a sound must never break the game
 
 // Music: a tense A-minor loop (Am F Dm E); faster with a snare on boss levels, a soft pad between battles.
 function musTick() {
