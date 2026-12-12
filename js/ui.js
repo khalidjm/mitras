@@ -94,7 +94,8 @@ function setTab(id) {
   if (t.lock && !unlocked(S, t.lock)) { banner(`${t.n} تنفتح بالمرحلة ${UNLOCK[t.lock]}`); return; }
   tab = id; evView = ''; panelHTML = ''; drawPanel(); $('#panel').scrollTop = 0;
 }
-$('#tabs').addEventListener('pointerdown', e => // on touch, not click: a click is lost if the bar redraws mid-tap { const b = e.target.closest('button'); if (b) setTab(b.dataset.tab); });
+// on touch, not click: a click is lost if the bar redraws mid-tap
+$('#tabs').addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (b) setTab(b.dataset.tab); });
 
 // ---------------- panel content ----------------
 function armyTab() {
