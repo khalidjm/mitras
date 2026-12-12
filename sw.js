@@ -1,5 +1,5 @@
 // Offline cache. Bump VERSION whenever any file changes.
-const VERSION = 'mitras-v7';
+const VERSION = 'mitras-v8';
 const FILES = ['./', './index.html', './js/core.js', './js/audio.js', './js/render.js', './js/ui.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
