@@ -22,7 +22,7 @@ const CITY_BASE = [
   { n: 'الزقورة', sky: ['#271812', '#d4753a'], gr: '#5a3a22', deco: 'zig' },
 ];
 const LENS = [10, 20, 30, 30, 40, 40, 50];
-const LIVES = 20, FIELD = 25, REACH = 1.2, OVER_GAP = .6, PILE_A = .7, WALL_MAX = 9;
+const LIVES = 20, FIELD = 25, REACH = 1.2, OVER_GAP = .6, PILE_A = .7, WALL_MAX = 9, WALL_CLIMB = .12; // m/s a lone zombie climbs the bare stones above the pile
 const cityLen = c => LENS[Math.min(c, LENS.length) - 1];
 function locate(L) {
   let c = 1, s = 1;
@@ -569,7 +569,7 @@ function pickType(info) {
 }
 const isAir = z => !!ZT[z.t].air;
 const zx = (B, z) => z.st === 0 ? z.x : B.toe * (1 - z.a) + .15;
-const zy = (B, z) => isAir(z) ? z.fy : z.st === 0 ? 0 : B.h * z.a;
+const zy = (B, z) => isAir(z) ? z.fy : z.st === 0 ? 0 : Math.max(B.h * z.a, z.wh || 0); // wh: height reached on the bare wall
 const battleM = B => (B.rage > 0 ? 2 : 1) * (1 + B.buffs.dmg);
 const critChance = (S, B) => .02 * prM(S, 'crit') + B.buffs.crit;
 
@@ -771,7 +771,13 @@ function step(S, B, dt) {
         }
         z.st = 1; z.a = 0;
       }
-    } else { z.a = Math.min(1, z.a + zt.climb * climbM * dt * (1.2 - .4 * z.j)); z.ph += dt * 2; }
+    } else {
+      z.a = Math.min(1, z.a + zt.climb * climbM * dt * (1.2 - .4 * z.j)); z.ph += dt * 2;
+      if (z.a >= 1 && B.h < B.H - REACH) { // top of a low pile: keep climbing the stones, slower than the pile
+        z.wh = Math.max(z.wh || 0, B.h) + WALL_CLIMB * climbM * (zt.climb / .13) * dt;
+        if (z.wh >= B.H - .2) { z.dead = true; B.lives -= zt.giant ? 5 : 1; B.perfect = false; B.ev.push('over'); B.killed++; }
+      }
+    }
     // giant abilities
     if (zt.giant && z.x < 16) {
       if ((z.abT -= dt) <= 0) {
