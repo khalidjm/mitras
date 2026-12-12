@@ -16,51 +16,79 @@
 :root{--bg:#14110e;--card:#221c16;--card2:#2c241c;--ink:#f3e6cc;--dim:#a8977c;--gold:#f0b440;--red:#e0503a;--green:#5fbf5a;--blue:#4a8fd8}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 Tajawal,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;overflow:hidden}
+button{font-family:inherit}
 #app{display:flex;flex-direction:column;height:100%;max-width:560px;margin:0 auto;padding-top:env(safe-area-inset-top)}
-#top{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#0d0b09}
-#top .city{flex:1;font:700 16px/1.1 "Reem Kufi",Tajawal,sans-serif}
-#top .city small{display:block;font:400 12px Tajawal;color:var(--dim)}
-.pill{background:var(--card);border-radius:20px;padding:3px 10px;font-weight:800;white-space:nowrap}
-.pill.cash{color:var(--gold)} .pill.life{color:#ff7a66}
-#spd{border:0;background:var(--card2);color:var(--ink);font:800 14px Tajawal;border-radius:8px;padding:4px 9px}
+#top{display:flex;align-items:center;gap:6px;padding:6px 8px;background:#0d0b09}
+#top .city{flex:1;font:700 15px/1.1 "Reem Kufi",Tajawal,sans-serif;white-space:nowrap;overflow:hidden}
+#top .city small{display:block;font:400 11px Tajawal;color:var(--dim);overflow:hidden;text-overflow:ellipsis}
+.pill{background:var(--card);border-radius:20px;padding:3px 8px;font-weight:800;white-space:nowrap;font-size:13px}
+.pill.cash{color:var(--gold)} .pill.life{color:#ff7a66} .pill.gem{color:#7ad8ff}
+#spd,#snd{border:0;background:var(--card2);color:var(--ink);font:800 13px Tajawal;border-radius:8px;padding:4px 7px}
 #spd.on{background:var(--blue)}
-#snd{border:0;background:var(--card2);border-radius:8px;padding:3px 7px;font-size:15px}
-#stage{position:relative;flex:0 0 auto;height:min(36vh,330px)}
+#stage{position:relative;flex:0 0 auto;height:min(38vh,340px)}
 canvas{display:block;width:100%;height:100%;touch-action:none}
-#prog{position:absolute;left:10px;right:10px;bottom:6px;height:7px;background:#0008;border-radius:4px;overflow:hidden}
+#prog{position:absolute;left:10px;right:10px;bottom:5px;height:6px;background:#0008;border-radius:4px;overflow:hidden}
 #prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#6c3,#ad4)}
-#banner{position:absolute;top:10px;left:0;right:0;text-align:center;font:700 20px "Reem Kufi",Tajawal;color:#fff;text-shadow:0 2px 6px #000;pointer-events:none;opacity:0;transition:opacity .3s}
+#banner{position:absolute;top:30px;left:0;right:0;text-align:center;font:700 20px "Reem Kufi",Tajawal;color:#fff;text-shadow:0 2px 6px #000;pointer-events:none;opacity:0;transition:opacity .3s}
 #banner.on{opacity:1}
-#dps{position:absolute;top:8px;left:10px;font-weight:800;font-size:13px;color:#ffe9b0;text-shadow:0 1px 3px #000;direction:ltr}
-#panel{flex:1;overflow-y:auto;padding:8px 8px calc(10px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+#dps{position:absolute;top:6px;left:10px;font-weight:800;font-size:12px;color:#ffe9b0;text-shadow:0 1px 3px #000;direction:ltr}
+#skbar{position:absolute;left:8px;bottom:14px;display:flex;gap:6px;direction:ltr}
+.sk{width:52px;height:52px;border-radius:50%;border:2px solid #0008;position:relative;overflow:hidden;color:#fff;font:800 11px Tajawal;background:var(--c,#444);box-shadow:0 2px 8px #0008;padding:0}
+.sk::after{content:"";position:absolute;left:0;right:0;top:0;height:var(--p,0%);background:#000a}
+.sk span{position:relative;z-index:1;text-shadow:0 1px 2px #000}
+.sk.cool span{opacity:0}
+.sk b{position:absolute;inset:0;display:grid;place-items:center;z-index:2;font-size:16px;text-shadow:0 1px 3px #000}
+.sk.ready{animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 4px #ffe08a88,0 2px 8px #0008}}
+.sk.empty{background:#0006;border:2px dashed #fff5;font-size:22px}
+.sk.auto{width:40px;height:40px;align-self:center;background:#333}.sk.auto.on{background:var(--green);color:#0d1a0c}
+#panel{flex:1;overflow-y:auto;padding:8px 8px 10px;-webkit-overflow-scrolling:touch}
+#tabs{display:flex;background:#0d0b09;padding:4px 2px calc(4px + env(safe-area-inset-bottom))}
+.tab{flex:1;border:0;background:none;color:var(--dim);font:700 10px Tajawal;padding:4px 0;position:relative;border-radius:8px}
+.tab i{display:block;font-style:normal;font-size:18px;line-height:1.1}
+.tab.on{color:var(--gold);background:var(--card)} .tab.lock{opacity:.45}
+.tab em{position:absolute;top:2px;right:22%;width:8px;height:8px;border-radius:50%;background:var(--red)}
 .row{display:flex;align-items:center;gap:9px;background:var(--card);border-radius:12px;padding:7px 9px;margin-bottom:7px}
+.row.dim{opacity:.55}
 .ic{width:42px;height:42px;border-radius:10px;flex:none;display:grid;place-items:center;font:800 20px "Reem Kufi";color:#14110e}
 .mid{flex:1}
-.mid b{font-size:15px} .mid .lv{color:var(--dim);font-size:12px;margin-inline-start:6px}
+.mid b{font-size:15px} .lv{color:var(--dim);font-size:12px;margin-inline-start:6px}
 .mid small{display:block;color:var(--dim);font-size:12px}
+.tag{display:inline-block;background:#3a2f20;color:var(--gold);font-size:11px;border-radius:6px;padding:0 5px;margin:2px 0 0 3px}
 .stars{color:var(--gold);font-size:12px;letter-spacing:1px}
 .bar{height:5px;background:#0006;border-radius:3px;margin-top:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold)}
-.buy{border:0;border-radius:10px;min-width:92px;padding:8px 6px;font:800 15px Tajawal;background:var(--green);color:#0d1a0c;direction:ltr}
+.buy{border:0;border-radius:10px;min-width:88px;padding:8px 6px;font:800 15px Tajawal;background:var(--green);color:#0d1a0c;direction:ltr}
 .buy small{display:block;font-size:10px;font-weight:700;opacity:.8}
-.buy.off{background:#3a332b;color:#8c7f6a}
-.buy.max{background:#3a332b;color:var(--gold)}
-.row.new .mid b{color:var(--gold)}
+.buy.off{background:#3a332b;color:#8c7f6a}.buy.max{background:#3a332b;color:var(--gold)}.buy.alt{background:var(--card2);color:var(--ink)}
+.buy.back{min-width:0;padding:6px 14px;margin-bottom:8px}
+.minis{display:flex;gap:4px}
+.mini{border:0;width:30px;height:30px;border-radius:8px;background:var(--card2);color:var(--ink);font:800 14px Tajawal}.mini.on{background:var(--gold);color:#14110e}
+.sec{font:700 14px "Reem Kufi",Tajawal;color:var(--gold);margin:10px 2px 6px}
+.eq{display:flex;gap:8px}.eqs{flex:1;background:var(--card);border-radius:12px;padding:8px;text-align:center}.eqs .ic{margin:0 auto 4px}.eqs small{color:var(--dim);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.card{background:var(--card);border-radius:10px;padding:6px;text-align:center}.card .ic{margin:0 auto 3px;width:34px;height:34px;font-size:16px}.card b{font-size:12px;display:block}.card small{display:block;color:var(--dim);font-size:11px}
+.prbox{background:var(--card);border-radius:14px;padding:12px;text-align:center;margin-bottom:8px}
+.prbox p{color:var(--dim);margin:6px 0;font-size:13px}
+.big{font:800 28px Tajawal;color:var(--gold);margin:6px 0;direction:ltr}
+.go{border:0;border-radius:12px;padding:11px;font:800 16px Tajawal;background:var(--green);color:#0d1a0c;width:100%;margin-top:6px}
+.evc{background:linear-gradient(135deg,color-mix(in srgb,var(--c) 35%,var(--card)),var(--card));border-radius:14px;padding:12px;margin-bottom:10px}
+.evc b{font:700 18px "Reem Kufi",Tajawal}.evc small{display:block;color:var(--dim);font-size:12px;margin-top:3px}.evc .buy{margin-top:6px}
+.hint{color:var(--dim);font-size:12px;text-align:center;margin:4px 0 8px}
 #ov{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:9;padding:20px}
 #ov.on{display:flex}
-.pop{background:var(--card);border-radius:18px;padding:20px 18px;width:min(360px,100%);text-align:center;box-shadow:0 10px 40px #000a}
-.pop h2{font:700 26px "Reem Kufi",Tajawal;margin:0 0 6px}
+.pop{background:var(--card);border-radius:18px;padding:20px 18px;width:min(380px,100%);text-align:center;box-shadow:0 10px 40px #000a;max-height:90vh;overflow:auto}
+.pop h2{font:700 25px "Reem Kufi",Tajawal;margin:0 0 6px}
 .pop h2.win{color:var(--gold)} .pop h2.lose{color:var(--red)}
 .pop p{margin:6px 0;color:var(--dim)}
-.pop .big{font:800 30px Tajawal;color:var(--gold);margin:8px 0;direction:ltr}
-.pop button{border:0;border-radius:12px;padding:12px 18px;font:800 17px Tajawal;background:var(--green);color:#0d1a0c;width:100%;margin-top:8px}
-.pop button.alt{background:var(--card2);color:var(--ink)}
-.picks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-.pick{background:var(--card2);border-radius:14px;padding:12px 8px;border:2px solid transparent}
-.pick .ic{margin:0 auto 6px;width:54px;height:54px;font-size:26px}
+.pop>button{border:0;border-radius:12px;padding:12px 18px;font:800 17px Tajawal;background:var(--green);color:#0d1a0c;width:100%;margin-top:8px}
+.pop>button.alt{background:var(--card2);color:var(--ink)}
+.picks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.picks.three{grid-template-columns:1fr 1fr 1fr;gap:6px}
+.pick{background:var(--card2);border-radius:14px;padding:10px 6px}
+.pick .ic{margin:0 auto 6px;width:50px;height:50px;font-size:24px}
 .pick small{display:block;color:var(--dim);font-size:12px;min-height:34px}
-.pick button{margin-top:6px;padding:9px}
+.pick button{border:0;border-radius:10px;padding:8px;font:800 15px Tajawal;background:var(--green);color:#0d1a0c;width:100%;margin-top:6px}
+.gots{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:10px 0}.got{width:70px}.got .ic{margin:0 auto 4px}.got small{color:var(--dim);font-size:11px}.got b{color:var(--gold)}
 .vet{background:#2f2614;border-radius:10px;padding:8px;margin-top:8px;color:var(--gold);font-weight:700}
-.hint{color:var(--dim);font-size:12px;text-align:center;margin:4px 0 8px}
 </style>
 </head>
 <body>
@@ -69,692 +97,18 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
     <div class="city"><span id="cityN">—</span><small id="lvN">—</small></div>
     <span class="pill life" id="lives">♥ 20</span>
     <span class="pill cash" id="cash">0</span>
+    <span class="pill gem" id="gems">0</span>
     <button id="snd" aria-label="الصوت">🔊</button>
     <button id="spd">x1</button>
   </div>
-  <div id="stage"><canvas id="cv"></canvas><div id="dps"></div><div id="banner"></div><div id="prog"><i></i></div></div>
+  <div id="stage"><canvas id="cv"></canvas><div id="dps"></div><div id="banner"></div><div id="skbar"></div><div id="prog"><i></i></div></div>
   <div id="panel"></div>
+  <div id="tabs"></div>
 </div>
 <div id="ov"></div>
-
-<script id="core">
-// ===== CORE: pure game logic, no DOM. sim.js runs this headless in jsc. =====
-// Sound hook: the UI replaces this; the headless sim keeps the no-op.
-let sfx = () => {};
-const ROMAN = ['', '', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
-const CITY_BASE = [
-  { n: 'بستان النخيل', sky: ['#22324f', '#e58a4c'], gr: '#4a3a24', deco: 'palm' },
-  { n: 'الأهوار', sky: ['#173342', '#8fb9ad'], gr: '#2f4a35', deco: 'reed' },
-  { n: 'محطة القطار', sky: ['#24202d', '#a86a55'], gr: '#3d3330', deco: 'rail' },
-  { n: 'طريق الصحراء', sky: ['#35264a', '#eeaa55'], gr: '#8a6a3a', deco: 'dune' },
-  { n: 'القلعة', sky: ['#181e2e', '#79688c'], gr: '#3a3440', deco: 'tower' },
-  { n: 'المطار', sky: ['#102036', '#5682b2'], gr: '#2e3540', deco: 'pylon' },
-  { n: 'الجسر', sky: ['#161c2a', '#c26648'], gr: '#2c2a2e', deco: 'bridge' },
-  { n: 'محطة الكهرباء', sky: ['#11161e', '#677a48'], gr: '#26302a', deco: 'pylon' },
-  { n: 'الجامعة', sky: ['#1f172a', '#9c5878'], gr: '#352a35', deco: 'tower' },
-  { n: 'الزقورة', sky: ['#271812', '#d4753a'], gr: '#5a3a22', deco: 'zig' },
-];
-const LENS = [10, 20, 30, 30, 40, 40, 50, 50, 50, 50];
-const LIVES = 20;
-const cityLen = c => LENS[Math.min(c, LENS.length) - 1];
-function locate(L) {
-  let c = 1, s = 1;
-  while (L >= s + cityLen(c)) { s += cityLen(c); c++; }
-  return { c, i: L - s + 1, len: cityLen(c), start: s };
-}
-function cityInfo(c) {
-  const b = CITY_BASE[(c - 1) % CITY_BASE.length], lap = Math.floor((c - 1) / CITY_BASE.length);
-  return { ...b, name: b.n + (lap ? ' ' + (ROMAN[lap + 1] || lap + 1) : '') };
-}
-const CM = c => 2.0 ** (c - 1); // every price in a city is multiplied by this
-
-function levelInfo(L) {
-  const { c, i, len, start } = locate(L);
-  const p = len > 1 ? 1 + (i - 1) * 19 / (len - 1) : 1; // every city spans the same 1..20 difficulty curve
-  const cityBoss = i === len, boss = cityBoss || i % 5 === 0;
-  const N = Math.min(420, Math.round(34 * 1.12 ** (p - 1) * (boss ? 1.3 : 1) * 1.1 ** (c - 1)));
-  const hp = 9 * 1.17 ** (p - 1) * 1.8 ** (c - 1);
-  return {
-    L, c, i, len, start, p, boss, cityBoss, N, hp, cpk: hp * 0.05, T: 26 + p * 1.6,
-    giants: cityBoss ? 2 : boss ? 1 : 0, stage: Math.ceil(i / 5), sub: (i - 1) % 5 + 1,
-  };
-}
-
-const UT = {
-  guard:  { n: 'حارس',  d: 'طلقات ثابتة، يصيد اللي فوق الكومة', c: '#e8c26a', dps: 10, range: 15, min: 0, rate: 1.4, kind: 'tip', cost: 5 },
-  gunner: { n: 'رشّاش', d: 'رمي سريع على الأقرب', c: '#e98a4a', dps: 9,  range: 9,  min: 0, rate: 7,   kind: 'near', cost: 5 },
-  marks:  { n: 'قنّاص', d: 'طلقة تخترق 6 زومبي', c: '#9fd0ff', dps: 11, range: 24, min: 0, rate: .6,  kind: 'pierce', pierce: 6, cost: 6 },
-  bomber: { n: 'قاذف',  d: 'قنابل على التجمعات البعيدة', c: '#c58bff', dps: 7, range: 19, min: 4, rate: .55, kind: 'splash', r: 1.8, cost: 6 },
-  torch:  { n: 'شعلة',  d: 'نار قريبة تحرق 6 مرة وحدة', c: '#ff6a3a', dps: 8,  range: 4.5, min: 0, rate: 5,  kind: 'cone', targets: 6, cost: 6 },
-};
-const TYPES = Object.keys(UT);
-const SLOTM = [1, 3, 9, 27, 80];            // power and price of each slot
-const SLOTU = [0, 60, 450, 3400, 26000];    // price to open a slot
-const stars = l => Math.floor(l / 25);
-const men = l => Math.min(4, 1 + Math.floor(l / 10));
-const vetM = S => 1 + 0.02 * S.vets;
-const curCity = S => locate(S.level).c;
-function unitDps(S, k) {
-  const s = S.slots[k];
-  if (!s || s.l < 1) return 0;
-  return UT[s.t].dps * SLOTM[k] * 1.06 ** (s.l - 1) * 2 ** stars(s.l) * vetM(S);
-}
-const unitCost = (S, k) => Math.ceil(UT[S.slots[k].t].cost * SLOTM[k] * 1.09 ** (S.slots[k].l - 1) * CM(curCity(S)));
-const slotCost = (S, k) => Math.ceil(SLOTU[k] * CM(curCity(S)));
-const WALL_MAX = 9;
-const wallH = w => 5 + 2.5 * w;
-const wallCost = S => Math.ceil(40 * 2.4 ** S.wall * CM(curCity(S)));
-const armyDps = S => S.slots.reduce((a, s, k) => a + unitDps(S, k), 0);
-
-function newState() {
-  return { v: 1, level: 1, best: 1, cash: 30, vets: 0, wall: 0, kills: 0, offer: null,
-    slots: [{ t: 'guard', l: 1 }, null, null, null, null] };
-}
-
-function buyUnit(S, k) {
-  const s = S.slots[k];
-  if (!s) return false;
-  const c = unitCost(S, k);
-  if (S.cash < c) return false;
-  S.cash -= c; s.l++;
-  return true;
-}
-function buyWall(S) {
-  if (S.wall >= WALL_MAX) return false;
-  const c = wallCost(S);
-  if (S.cash < c) return false;
-  S.cash -= c; S.wall++;
-  return true;
-}
-function nextSlot(S) { const k = S.slots.indexOf(null); return k < 0 ? -1 : k; }
-function openSlot(S, k) {
-  if (S.offer || S.slots[k] || k !== nextSlot(S)) return false;
-  const c = slotCost(S, k);
-  if (S.cash < c) return false;
-  S.cash -= c;
-  const free = TYPES.filter(t => !S.slots.some(s => s && s.t === t));
-  const a = free.splice(Math.floor(Math.random() * free.length), 1)[0];
-  const b = free.length ? free[Math.floor(Math.random() * free.length)] : null;
-  S.offer = { k, a, b };
-  return true;
-}
-function pickOffer(S, t) {
-  if (!S.offer || (t !== S.offer.a && t !== S.offer.b)) return false;
-  S.slots[S.offer.k] = { t, l: 1 };
-  S.offer = null;
-  return true;
-}
-
-// ---- battle ----
-const ZT = {
-  walk:  { hp: 1,   spd: [1.1, 1.5], cash: 1,  w: 1, climb: .13, sz: 1 },
-  run:   { hp: .7,  spd: [2.2, 2.7], cash: 1,  w: 1, climb: .2,  sz: .95 },
-  heavy: { hp: 3,   spd: [.7, .9],   cash: 3,  w: 2, climb: .08, sz: 1.3 },
-  giant: { hp: 45,  spd: [.5, .55],  cash: 30, w: 6, climb: .05, sz: 2.4 },
-};
-const PILE_A = .7, REACH = 1.2, OVER_GAP = .6, FIELD = 25;
-
-function newBattle(S) {
-  const info = levelInfo(S.level);
-  const g = [];
-  if (info.giants) g.push(Math.floor(info.N * .6));
-  if (info.giants > 1) g.push(Math.floor(info.N * .85));
-  return { info, H: wallH(S.wall), t: 0, spawned: 0, killed: 0, lives: LIVES, Z: [], shells: [], acc: [],
-    spawnAcc: 0, overAcc: 0, h: 0, toe: 0, phase: 'play', endT: 0, cash: 0, giantAt: g, ev: [], fx: [], tr: [] };
-}
-function spawnZ(B, type) {
-  const zt = ZT[type], hp = B.info.hp * zt.hp * (type === 'giant' && B.info.cityBoss ? 1.3 : 1);
-  B.Z.push({ x: FIELD + Math.random() * 2, hp, mhp: hp, spd: zt.spd[0] + Math.random() * (zt.spd[1] - zt.spd[0]),
-    t: type, st: 0, a: 0, ph: Math.random() * 6, fl: 0, dead: false, j: Math.random() });
-}
-function pickType(info) {
-  const r = Math.random();
-  if (info.p >= 7 && r < .06) return 'heavy';
-  if (info.p >= 3 && r < .2) return 'run';
-  return 'walk';
-}
-const zx = (B, z) => z.st === 0 ? z.x : B.toe * (1 - z.a) + .15;
-const zy = (B, z) => z.st === 0 ? 0 : B.h * z.a;
-
-function hit(S, B, z, d) {
-  if (z.dead) return;
-  z.hp -= d; z.fl = .08;
-  if (z.hp <= 0) {
-    z.dead = true;
-    const c = B.info.cpk * ZT[z.t].cash;
-    B.cash += c; S.cash += c; S.kills++; B.killed++;
-    sfx("die", z.t);
-    if (B.fx.length < 40 && (z.t !== 'walk' || Math.random() < .25)) B.fx.push({ x: zx(B, z), y: zy(B, z) + 1, txt: c, t: 0 });
-  }
-}
-function inRange(B, ut) {
-  const out = [];
-  for (const z of B.Z) { if (z.dead) continue; const x = zx(B, z); if (x <= ut.range && x >= ut.min) out.push(z); }
-  return out;
-}
-function nearest(B, list) {
-  let best = null, bx = 1e9;
-  for (const z of list) { const x = zx(B, z) - zy(B, z) * .3; if (x < bx) { bx = x; best = z; } }
-  return best;
-}
-function fire(S, B, k, ut, dmg) {
-  const list = inRange(B, ut);
-  if (!list.length) return false;
-  let t = null;
-  if (ut.kind === 'tip' && Math.random() < .7) {
-    for (const z of list) if (z.st === 1 && (!t || z.a > t.a)) t = z;
-  }
-  if (!t && (ut.kind === 'near' || ut.kind === 'cone')) t = nearest(B, list);
-  if (!t) { // prefer nearer targets, but spread out
-    for (let n = 0; n < 3; n++) { const z = list[Math.floor(Math.random() * list.length)]; if (!t || zx(B, z) < zx(B, t)) t = z; }
-  }
-  const tx = zx(B, t), ty = zy(B, t);
-  if (ut.kind === 'splash') {
-    B.shells.push({ x: tx, y: ty, t: .45, T: .45, dmg, r: ut.r, k });
-  } else if (ut.kind === 'pierce') {
-    const line = list.filter(z => Math.abs(zx(B, z) - tx) < 3 && Math.abs(zy(B, z) - ty) < 2.5).sort((a, b) => zx(B, a) - zx(B, b)).slice(0, ut.pierce);
-    let d = dmg;
-    for (const z of line) { hit(S, B, z, d); d *= .85; }
-  } else if (ut.kind === 'cone') {
-    const near = list.slice().sort((a, b) => zx(B, a) - zx(B, b)).slice(0, ut.targets);
-    for (const z of near) hit(S, B, z, dmg * .55);
-  } else hit(S, B, t, dmg);
-  sfx("shot", ut.kind);
-  if (B.tr.length < 60) B.tr.push({ k, x: tx, y: ty, t: 0, kind: ut.kind });
-  return true;
-}
-
-function step(S, B, dt) {
-  if (B.phase !== 'play') return;
-  B.t += dt;
-  const info = B.info;
-  // spawn
-  if (B.spawned < info.N) {
-    const prog = B.spawned / info.N;
-    B.spawnAcc += dt * info.N / info.T * (.7 + .6 * prog);
-    while (B.spawnAcc >= 1 && B.spawned < info.N && B.Z.length < 260) {
-      B.spawnAcc--;
-      let type = pickType(info);
-      if (B.giantAt.length && B.spawned >= B.giantAt[0]) { B.giantAt.shift(); type = 'giant'; B.ev.push('giant'); }
-      spawnZ(B, type); B.spawned++;
-    }
-  }
-  // pile: the living climbers form a mound against the wall
-  let V = 0;
-  for (const z of B.Z) if (!z.dead && z.st === 1) V += ZT[z.t].w;
-  const target = Math.min(B.H + .4, Math.sqrt(PILE_A * V));
-  B.h += (target - B.h) * Math.min(1, dt * 3);
-  B.toe = B.h;
-  for (const z of B.Z) {
-    if (z.dead) continue;
-    z.fl = Math.max(0, z.fl - dt);
-    if (z.st === 0) {
-      z.x -= z.spd * dt; z.ph += dt * z.spd * 3;
-      if (z.x <= B.toe + .3) { z.st = 1; z.a = 0; }
-    } else { z.a = Math.min(1, z.a + ZT[z.t].climb * dt * (1.2 - .4 * z.j)); z.ph += dt * 2; }
-  }
-  // crossing over the wall
-  if (B.h >= B.H - REACH) {
-    B.overAcc += dt;
-    if (B.overAcc >= OVER_GAP) {
-      B.overAcc = 0;
-      let top = null;
-      for (const z of B.Z) if (!z.dead && z.st === 1 && (!top || z.a > top.a)) top = z;
-      if (top) { top.dead = true; top.over = true; B.lives -= top.t === 'giant' ? 5 : 1; B.ev.push('over'); B.killed++; }
-    }
-  } else B.overAcc = 0;
-  // army
-  for (let k = 0; k < S.slots.length; k++) {
-    const s = S.slots[k];
-    if (!s) continue;
-    const ut = UT[s.t], m = men(s.l), dps = unitDps(S, k);
-    B.acc[k] = (B.acc[k] ?? Math.random()) + ut.rate * m * dt;
-    const dmg = dps / (ut.rate * m);
-    let n = 0;
-    while (B.acc[k] >= 1 && n++ < 40) { if (!fire(S, B, k, ut, dmg)) { B.acc[k] = Math.min(B.acc[k], 1); break; } B.acc[k]--; }
-  }
-  for (let i = B.shells.length - 1; i >= 0; i--) {
-    const sh = B.shells[i];
-    sh.t -= dt;
-    if (sh.t > 0) continue;
-    B.shells.splice(i, 1);
-    const hits = B.Z.filter(z => !z.dead && Math.hypot(zx(B, z) - sh.x, zy(B, z) - sh.y) <= sh.r);
-    const d = sh.dmg * (hits.length > 5 ? 5 / hits.length : 1);
-    for (const z of hits) hit(S, B, z, d);
-    sfx("boom");
-    if (B.fx.length < 50) B.fx.push({ boom: 1, x: sh.x, y: sh.y, r: sh.r, t: 0 });
-  }
-  B.Z = B.Z.filter(z => !z.dead);
-  if (B.lives <= 0) { B.lives = 0; B.phase = 'lost'; return; }
-  if (B.spawned >= info.N && B.Z.length === 0) { B.endT += dt; if (B.endT > .6) B.phase = 'won'; }
-}
-
-function winLevel(S, B) {
-  const info = B.info;
-  const bonus = (B.cash * .3 + 5 * info.cpk) * (info.boss ? 2 : 1);
-  S.cash += bonus;
-  const res = { bonus, city: false, perfect: B.lives === LIVES };
-  if (info.cityBoss) {
-    const gain = S.slots.reduce((a, s) => a + (s ? stars(s.l) : 0), 0) + 5;
-    S.vets += gain;
-    S.slots = [{ t: 'guard', l: 1 }, null, null, null, null];
-    S.wall = 0; S.offer = null;
-    const supply = 60 * CM(info.c + 1);
-    S.cash += supply;
-    Object.assign(res, { city: true, gain, supply, from: info.c, to: info.c + 1 });
-  }
-  S.level++;
-  S.best = Math.max(S.best, S.level);
-  return res;
-}
-function loseLevel(S, B) {
-  const back = Math.max(B.info.start, S.level - 2);
-  S.level = back;
-  return back;
-}
-// ===== END CORE =====
-</script>
-
-<script>
-// ===== UI & RENDER =====
-const $ = s => document.querySelector(s);
-const cv = $('#cv'), ctx = cv.getContext('2d');
-const SAVE = 'mitras.save.v1';
-let S;
-try { S = JSON.parse(localStorage.getItem(SAVE)) || newState(); } catch { S = newState(); }
-if (!S.slots || !S.slots[0]) S = newState();
-let B = newBattle(S), speed = 1, paused = false, lastSave = 0;
-const save = () => { try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch {} };
-
-// ---- sound: everything is synthesized with WebAudio, no audio files ----
-// mode: 2 = sound + music, 1 = sound only, 0 = muted
-const SND = { ctx: null, master: null, sfxG: null, musG: null, noise: null, mode: +(localStorage.getItem('mitras.snd') ?? 2), last: {} };
-const MUS = { step: 0, next: 0, timer: 0 };
-const mtof = m => 440 * 2 ** ((m - 69) / 12);
-const R = (a, b) => a + Math.random() * (b - a);
-function gainNode(to, v) { const g = SND.ctx.createGain(); g.gain.value = v; g.connect(to); return g; }
-function audioInit() {
-  if (SND.ctx) { if (SND.ctx.state !== 'running') SND.ctx.resume(); return; }
-  const AC = window.AudioContext || window.webkitAudioContext;
-  if (!AC) return;
-  const a = SND.ctx = new AC();
-  const comp = a.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 5; comp.connect(a.destination);
-  SND.master = gainNode(comp, 1);
-  SND.sfxG = gainNode(SND.master, .5);
-  SND.musG = gainNode(SND.master, .2);
-  const buf = a.createBuffer(1, a.sampleRate, a.sampleRate), d = buf.getChannelData(0);
-  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-  SND.noise = buf;
-  const s = a.createBufferSource(); s.buffer = a.createBuffer(1, 1, 22050); s.connect(a.destination); s.start(0); // iOS unlock inside the tap
-  applyMode();
-  MUS.next = a.currentTime + .15; MUS.timer = setInterval(musTick, 70);
-}
-function applyMode() {
-  $('#snd').textContent = ['🔇', '🔈', '🔊'][SND.mode];
-  if (!SND.ctx) return;
-  const t = SND.ctx.currentTime;
-  SND.master.gain.setTargetAtTime(SND.mode ? 1 : 0, t, .05);
-  SND.musG.gain.setTargetAtTime(SND.mode === 2 ? .2 : 0, t, .2);
-}
-$('#snd').onclick = () => { SND.mode = (SND.mode + 2) % 3; localStorage.setItem('mitras.snd', SND.mode); audioInit(); applyMode(); };
-applyMode();
-addEventListener('pointerdown', audioInit, true);
-addEventListener('touchend', audioInit, true);
-document.addEventListener('visibilitychange', () => { if (SND.ctx) document.hidden ? SND.ctx.suspend() : SND.ctx.resume(); });
-
-// stops 40 soldiers firing at once from turning into noise
-function gate(name, gap) { const t = SND.ctx.currentTime; if ((SND.last[name] || 0) > t - gap) return false; SND.last[name] = t; return true; }
-function env(g, t, a, peak, dec) { g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + dec); }
-function noise(t, { f = 1000, q = 1, type = 'bandpass', peak = .5, a = .002, dec = .1, sweep = 0, out = SND.sfxG }) {
-  const c = SND.ctx, s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain();
-  s.buffer = SND.noise;
-  fl.type = type; fl.Q.value = q; fl.frequency.setValueAtTime(f, t);
-  if (sweep) fl.frequency.exponentialRampToValueAtTime(sweep, t + a + dec);
-  env(g, t, a, peak, dec);
-  s.connect(fl); fl.connect(g); g.connect(out);
-  s.start(t, Math.random() * .8); s.stop(t + a + dec + .05);
-}
-function tone(t, { f = 440, to = 0, type = 'square', peak = .2, a = .005, dec = .15, det = 0, out = SND.sfxG }) {
-  const c = SND.ctx, o = c.createOscillator(), g = c.createGain();
-  o.type = type; o.detune.value = det; o.frequency.setValueAtTime(f, t);
-  if (to) o.frequency.exponentialRampToValueAtTime(to, t + a + dec);
-  env(g, t, a, peak, dec);
-  o.connect(g); g.connect(out); o.start(t); o.stop(t + a + dec + .05);
-}
-const SFX = {
-  shot(kind) {
-    const t = SND.ctx.currentTime;
-    if (kind === 'tip') { if (!gate('tip', .07)) return; noise(t, { f: R(1800, 2400), q: .8, peak: .35, dec: .07 }); tone(t, { f: 180, to: 60, type: 'triangle', peak: .22, dec: .06 }); }
-    else if (kind === 'near') { if (!gate('near', .045)) return; noise(t, { f: R(2600, 3300), q: 1.2, peak: .2, dec: .035 }); }
-    else if (kind === 'pierce') { if (!gate('pierce', .15)) return; noise(t, { f: 1400, q: .6, peak: .5, dec: .18, sweep: 400 }); tone(t, { f: 900, to: 120, type: 'sawtooth', peak: .1, dec: .12 }); noise(t + .06, { f: 3000, q: 2, peak: .05, dec: .3 }); }
-    else if (kind === 'splash') { if (!gate('thump', .12)) return; tone(t, { f: 150, to: 50, type: 'sine', peak: .4, dec: .12 }); noise(t, { f: 500, type: 'lowpass', peak: .18, dec: .08 }); }
-    else if (kind === 'cone') { if (!gate('cone', .09)) return; noise(t, { f: R(600, 900), q: .5, peak: .16, a: .02, dec: .16, sweep: 300 }); }
-  },
-  boom() { if (!gate('boom', .08)) return; const t = SND.ctx.currentTime; noise(t, { f: 900, type: 'lowpass', peak: .55, dec: .45, sweep: 80 }); tone(t, { f: 90, to: 30, type: 'sine', peak: .5, dec: .35 }); },
-  die(type) {
-    const small = type === 'walk' || type === 'run';
-    if (small ? !gate('die', .06) || Math.random() < .5 : !gate('dieH', .1)) return;
-    const t = SND.ctx.currentTime, big = type === 'giant' ? 3 : type === 'heavy' ? 1.6 : 1;
-    noise(t, { f: R(500, 800) / big, q: 2, peak: .16, dec: .09 * big });
-    tone(t, { f: R(140, 200) / big, to: R(60, 90) / big, type: 'sawtooth', peak: .05 * big, a: .01, dec: .18 * big });
-  },
-  over() { const t = SND.ctx.currentTime; tone(t, { f: 220, to: 110, type: 'square', peak: .16, dec: .25 }); tone(t + .12, { f: 165, to: 80, type: 'square', peak: .14, dec: .3 }); },
-  giant() { const t = SND.ctx.currentTime; for (let i = 0; i < 3; i++) tone(t + i * .05, { f: 70 + i * 7, to: 40, type: 'sawtooth', peak: .22, a: .15, dec: 1.1, det: i * 12 }); noise(t, { f: 300, type: 'lowpass', peak: .3, a: .2, dec: 1 }); },
-  boss() { const t = SND.ctx.currentTime; for (const d of [0, .3]) { tone(t + d, { f: 110, type: 'sawtooth', peak: .14, dec: .25 }); noise(t + d, { f: 150, type: 'lowpass', peak: .4, dec: .2 }); } },
-  buy() { if (!gate('buy', .04)) return; const t = SND.ctx.currentTime; tone(t, { f: R(980, 1050), peak: .07, dec: .05 }); tone(t + .04, { f: 1480, peak: .05, dec: .07 }); },
-  wall() { const t = SND.ctx.currentTime; noise(t, { f: 200, type: 'lowpass', peak: .6, dec: .3 }); tone(t, { f: 110, to: 55, type: 'triangle', peak: .4, dec: .3 }); noise(t + .15, { f: 1500, peak: .12, dec: .2 }); },
-  pick() { const t = SND.ctx.currentTime; [523, 659, 784].forEach((f, i) => tone(t + i * .07, { f, peak: .09, dec: .12 })); },
-  win(city) {
-    const t = SND.ctx.currentTime, n = city ? [523, 659, 784, 1047, 784, 1047] : [392, 523, 659, 784];
-    n.forEach((f, i) => { tone(t + i * .11, { f, peak: .11, dec: .22 }); tone(t + i * .11, { f: f / 2, type: 'triangle', peak: .12, dec: .25 }); });
-  },
-  lose() { const t = SND.ctx.currentTime; [392, 370, 349, 262].forEach((f, i) => tone(t + i * .22, { f, peak: .11, dec: .3 })); tone(t + .88, { f: 131, type: 'triangle', peak: .2, dec: .8 }); },
-};
-sfx = (name, arg) => { if (SND.ctx && SND.mode && SND.ctx.state === 'running') SFX[name](arg); };
-
-// Music: a tense A-minor loop (Am F Dm E); faster with a snare on boss levels, a soft pad between battles.
-function musTick() {
-  const c = SND.ctx;
-  if (c.state !== 'running' || SND.mode < 2) { MUS.next = c.currentTime + .1; return; }
-  const boss = B.info.boss, spb = 60 / (boss ? 126 : 104) / 2, o = SND.musG;
-  while (MUS.next < c.currentTime + .25) {
-    const s = MUS.step % 32, bar = s >> 3, i = s & 7, root = [45, 41, 38, 40][bar], t = MUS.next;
-    if (paused || B.phase !== 'play') {
-      if (i === 0) { tone(t, { f: mtof(root), type: 'triangle', peak: .18, a: .4, dec: 1.6, out: o }); tone(t, { f: mtof(root + 19), type: 'sine', peak: .05, a: .5, dec: 1.4, out: o }); }
-    } else {
-      tone(t, { f: mtof(root + (i === 3 || i === 7 ? 12 : 0)), type: 'triangle', peak: .3, dec: spb * .9, out: o });
-      if (i % 4 === 0) tone(t, { f: 120, to: 40, type: 'sine', peak: .5, dec: .15, out: o });
-      if (i % 2) noise(t, { f: 7000, type: 'highpass', peak: .05, dec: .03, out: o });
-      if (boss && i % 4 === 2) noise(t, { f: 1800, q: .7, peak: .22, dec: .1, out: o });
-      const k = [0, 3, 6].indexOf(i);
-      if ((bar === 1 || bar === 3) && k >= 0) tone(t, { f: mtof(root + 24 + [0, bar === 3 ? 4 : 3, 7][k]), peak: .06, dec: spb * 1.6, out: o });
-    }
-    MUS.next += spb; MUS.step++;
-  }
-}
-
-const fmt = n => {
-  if (n < 1000) return n < 10 && n % 1 ? n.toFixed(1) : Math.floor(n) + '';
-  const u = ['K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
-  let i = -1;
-  while (n >= 1000 && i < u.length - 1) { n /= 1000; i++; }
-  return (n < 10 ? n.toFixed(2) : n < 100 ? n.toFixed(1) : Math.floor(n)) + u[i];
-};
-
-// ---- canvas sizing ----
-let W = 0, Hc = 0, DPR = 1;
-function resize() {
-  DPR = Math.min(2, window.devicePixelRatio || 1);
-  const r = cv.getBoundingClientRect();
-  W = r.width; Hc = r.height;
-  cv.width = Math.round(W * DPR); cv.height = Math.round(Hc * DPR);
-}
-addEventListener('resize', resize);
-
-// world -> screen. Wall stands on the right; the horde comes from the left.
-let Z = 10, WX = 0, GY = 0;
-function camera() {
-  const ground = Hc * .86;
-  GY = ground; WX = W * .8;
-  const fitV = (ground - 26) / Math.max(10, B.H + 4);
-  const fitH = (WX - 4) / FIELD;
-  Z = Math.min(fitV, fitH);
-}
-const sx = x => WX - x * Z, sy = y => GY - y * Z;
-
-function px(x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), Math.max(1, Math.round(w)), Math.max(1, Math.round(h))); }
-
-function drawBack(ci) {
-  const g = ctx.createLinearGradient(0, 0, 0, GY);
-  g.addColorStop(0, ci.sky[0]); g.addColorStop(1, ci.sky[1]);
-  ctx.fillStyle = g; ctx.fillRect(0, 0, W, GY);
-  ctx.fillStyle = '#fff3'; for (let i = 0; i < 24; i++) px((i * 97) % W, (i * 53) % (GY * .45), 1.5, 1.5, '#ffffff55');
-  ctx.fillStyle = '#0003';
-  const d = ci.deco;
-  for (let i = 0; i < 7; i++) {
-    const x = (i * 71 + 20) % (WX - 20), base = GY - 4;
-    if (d === 'palm') { px(x, base - 46, 4, 46, '#1a140e88'); for (let a = -2; a <= 2; a++) px(x - 14 + a * 3, base - 50 + Math.abs(a) * 3, 16, 4, '#1a2a1688'); }
-    else if (d === 'reed') { for (let a = 0; a < 5; a++) px(x + a * 4, base - 20 - (a * 7) % 12, 2, 24, '#1d2b1f99'); }
-    else if (d === 'rail') { px(x, base - 30, 30, 22, '#1c1a2288'); px(x + 4, base - 26, 6, 6, '#e8b05a55'); }
-    else if (d === 'dune') { ctx.beginPath(); ctx.ellipse(x, base, 50, 16, 0, Math.PI, 0); ctx.fillStyle = '#5a3f2266'; ctx.fill(); }
-    else if (d === 'tower') { px(x, base - 60 - (i * 13) % 30, 18, 60 + (i * 13) % 30, '#11131b88'); px(x + 6, base - 50, 3, 3, '#ffd77a66'); }
-    else if (d === 'pylon') { px(x + 6, base - 70, 3, 70, '#0e121888'); px(x, base - 62, 15, 2, '#0e121888'); }
-    else if (d === 'bridge') { px(0, base - 34, WX, 4, '#14161e66'); px(x, base - 34, 4, 34, '#14161e88'); }
-    else if (d === 'zig') { for (let a = 0; a < 4; a++) px(x - 24 + a * 8, base - 12 - a * 10, 48 - a * 16, 10, '#3a221266'); }
-  }
-  ctx.fillStyle = ci.gr; ctx.fillRect(0, GY, W, Hc - GY);
-  px(0, GY, W, 2, '#0005');
-}
-
-function drawWall() {
-  const H = B.H, x0 = sx(0), w = Math.max(14, 2.6 * Z), top = sy(H);
-  px(x0, top, w + 40, GY - top, '#6b5a44');
-  const bh = Math.max(4, Z * .5);
-  for (let y = GY - bh, r = 0; y > top; y -= bh, r++)
-    for (let x = x0 + (r % 2 ? 0 : bh); x < x0 + w + 40; x += bh * 2) px(x, y, bh * 2 - 1, bh - 1, r % 3 ? '#7d6a50' : '#86725a');
-  px(x0 - 2, top - 4, w + 44, 5, '#a08866');
-  for (let x = x0; x < x0 + w + 40; x += 10) px(x, top - 9, 6, 5, '#a08866');
-  px(x0 - 2, top, 2, GY - top, '#3a2f22');
-}
-
-function soldier(x, y, s, col, aim, gun) {
-  px(x - 2 * s, y - 9 * s, 4 * s, 6 * s, col);          // body
-  px(x - 1.5 * s, y - 12 * s, 3 * s, 3 * s, '#e0b98f');  // head
-  px(x - 2 * s, y - 13 * s, 4 * s, 1.5 * s, '#3b4a2c');  // helmet
-  px(x - 2 * s, y - 3 * s, 1.6 * s, 3 * s, '#2a2420'); px(x + .4 * s, y - 3 * s, 1.6 * s, 3 * s, '#2a2420');
-  ctx.save(); ctx.translate(x - 1 * s, y - 8 * s); ctx.rotate(aim);
-  ctx.fillStyle = '#222'; ctx.fillRect(-gun * s, -1 * s, gun * s, 1.6 * s); ctx.restore();
-}
-const muzzle = [];
-function drawArmy() {
-  const top = sy(B.H) - 4, s = Math.max(1, Math.min(2.2, Z / 9));
-  const x0 = sx(0) + 4 * s;
-  let col = 0;
-  S.slots.forEach((sl, k) => {
-    if (!sl) return;
-    const ut = UT[sl.t], m = men(sl.l);
-    for (let i = 0; i < m; i++) {
-      const x = x0 + col * 6.5 * s, row = col % 2;
-      const aim = muzzle[k] && muzzle[k].t < .12 ? muzzle[k].a : -.15;
-      soldier(x, top - row * 3 * s, s, ut.c, aim, ut.kind === 'pierce' ? 9 : ut.kind === 'splash' ? 6 : 7);
-      col++;
-    }
-  });
-}
-
-function zombie(z) {
-  const zt = ZT[z.t], s = Math.max(1, Z / 10) * zt.sz;
-  const x = sx(zx(B, z)), y = sy(zy(B, z)) + (z.st === 1 ? 2 * s * Math.sin(z.ph + z.j * 6) : 0);
-  const step = Math.sin(z.ph) * 1.6 * s;
-  const skin = z.fl > 0 ? '#ffffff' : z.t === 'giant' ? '#7d9a52' : z.t === 'heavy' ? '#6f8a5a' : z.t === 'run' ? '#93a86a' : '#86a060';
-  const cloth = z.t === 'giant' ? '#5a2a2a' : z.t === 'heavy' ? '#3d3a52' : z.t === 'run' ? '#7a4a2a' : ['#4a4f5c', '#5c4a3a', '#3a5248'][Math.floor(z.j * 3)];
-  px(x - 2 * s + step * .4, y - 3 * s, 1.6 * s, 3 * s, '#2a2420'); px(x + .4 * s - step * .4, y - 3 * s, 1.6 * s, 3 * s, '#2a2420');
-  px(x - 2.2 * s, y - 9 * s, 4.4 * s, 6 * s, cloth);
-  px(x - 1.6 * s, y - 12.5 * s, 3.4 * s, 3.5 * s, skin);
-  px(x + .6 * s, y - 11.5 * s, 1 * s, 1 * s, z.t === 'giant' ? '#ff3020' : '#1a1a1a');
-  px(x + 1.5 * s, y - 8.5 * s, 3.4 * s, 1.3 * s, skin); // arms reaching for the wall
-  if (z.t === 'giant' || z.t === 'heavy') {
-    const w = 12 * s / zt.sz * 1.2;
-    px(x - w / 2, y - 15 * s, w, 2, '#0008'); px(x - w / 2, y - 15 * s, w * Math.max(0, z.hp / z.mhp), 2, z.t === 'giant' ? '#ff5040' : '#f0b440');
-  }
-}
-
-function drawPile() {
-  if (B.h < .05) return;
-  ctx.beginPath(); ctx.moveTo(sx(0), sy(0)); ctx.lineTo(sx(0), sy(B.h)); ctx.lineTo(sx(B.toe + .6), sy(0)); ctx.closePath();
-  ctx.fillStyle = '#2d2a1f'; ctx.fill();
-}
-
-function drawShots(dt) {
-  const top = sy(B.H) - 10, x0 = sx(0) + 6;
-  for (let i = B.tr.length - 1; i >= 0; i--) {
-    const t = B.tr[i]; t.t += dt;
-    if (t.t > .09) { B.tr.splice(i, 1); continue; }
-    const ex = sx(t.x), ey = sy(t.y) - 6;
-    muzzle[t.k] = { t: 0, a: Math.atan2(ey - top, ex - x0) + Math.PI };
-    if (t.kind === 'splash') continue;
-    ctx.strokeStyle = t.kind === 'cone' ? '#ff9a3acc' : t.kind === 'pierce' ? '#ffffffcc' : '#ffe08acc';
-    ctx.lineWidth = t.kind === 'cone' ? 4 : 1.3;
-    ctx.beginPath(); ctx.moveTo(x0, top); ctx.lineTo(ex, ey); ctx.stroke();
-  }
-  for (const m of muzzle) if (m) m.t += dt;
-  for (const sh of B.shells) {
-    const k = 1 - sh.t / sh.T, x = x0 + (sx(sh.x) - x0) * k, y = top + (sy(sh.y) - top) * k - Math.sin(k * Math.PI) * 40;
-    px(x - 2, y - 2, 4, 4, '#2a2420');
-  }
-  for (let i = B.fx.length - 1; i >= 0; i--) {
-    const f = B.fx[i]; f.t += dt;
-    if (f.boom) {
-      if (f.t > .3) { B.fx.splice(i, 1); continue; }
-      ctx.fillStyle = `rgba(255,${150 + f.t * 300 | 0},60,${.8 - f.t * 2.5})`;
-      ctx.beginPath(); ctx.arc(sx(f.x), sy(f.y) - 4, f.r * Z * (.5 + f.t * 2), 0, 7); ctx.fill();
-    } else {
-      if (f.t > .8) { B.fx.splice(i, 1); continue; }
-      ctx.globalAlpha = 1 - f.t / .8; ctx.fillStyle = '#ffd25a'; ctx.font = '800 12px Tajawal';
-      ctx.fillText('+' + fmt(f.txt), sx(f.x), sy(f.y) - 10 - f.t * 30); ctx.globalAlpha = 1;
-    }
-  }
-}
-
-let shake = 0;
-function render(dt) {
-  camera();
-  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  if (shake > 0) { ctx.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake); shake = Math.max(0, shake - dt * 30); }
-  drawBack(cityInfo(B.info.c));
-  drawPile();
-  const zs = B.Z.slice().sort((a, b) => (a.st - b.st) || (zx(B, b) - zx(B, a)));
-  for (const z of zs) zombie(z);
-  drawWall();
-  drawArmy();
-  drawShots(dt);
-  if (B.h >= B.H - REACH - 1 && B.phase === 'play') { ctx.fillStyle = `rgba(255,40,30,${.12 + .1 * Math.sin(performance.now() / 120)})`; ctx.fillRect(0, 0, W, Hc); }
-}
-
-// ---- HUD & panel ----
-let bannerT = 0;
-function banner(txt, s = 2.2) { const b = $('#banner'); b.textContent = txt; b.classList.add('on'); bannerT = s; }
-function hud() {
-  const ci = cityInfo(B.info.c), i = B.info;
-  $('#cityN').textContent = ci.name;
-  $('#lvN').textContent = `المدينة ${i.c} · المرحلة ${i.i} من ${i.len}${i.cityBoss ? ' · زعيم المدينة' : i.boss ? ' · زعيم' : ''}`;
-  $('#lives').textContent = '♥ ' + B.lives;
-  $('#cash').textContent = '● ' + fmt(S.cash);
-  $('#dps').textContent = fmt(armyDps(S)) + ' dmg/s' + (S.vets ? `  ★${S.vets}` : '');
-  $('#prog i').style.width = (B.killed / i.N * 100).toFixed(1) + '%';
-}
-
-const panel = $('#panel');
-function buildPanel() {
-  let h = '';
-  for (let k = 0; k < 5; k++) h += `<div class="row" id="r${k}"></div>`;
-  h += `<div class="row" id="rw"></div><p class="hint">اضغط مطوّل على زر الشراء حتى يكرر · كل مدينة تخلصها ترجع جيشك من الصفر بس تاخذ محاربين قدامى يزيدون الضرر للأبد</p>`;
-  panel.innerHTML = h;
-}
-let lastSig = {};
-function rowHTML(k) {
-  const s = S.slots[k];
-  if (!s) {
-    const open = nextSlot(S) === k;
-    const c = slotCost(S, k), can = open && S.cash >= c && !S.offer;
-    return [`new${open}${can}${S.offer ? 1 : 0}${c}`, `<div class="ic" style="background:#3a332b;color:var(--gold)">+</div><div class="mid"><b>${open ? 'وحدة جديدة' : 'مقفول'}</b><small>${open ? 'تختار وحدة من اثنين' : 'افتح اللي قبله أول'}</small></div>` +
-      (open ? `<button class="buy${can || S.offer ? '' : ' off'}" data-slot="${k}"><small>${S.offer ? '' : 'فتح'}</small>${S.offer ? 'اختار' : fmt(c)}</button>` : '')];
-  }
-  const ut = UT[s.t], c = unitCost(S, k), st = stars(s.l), can = S.cash >= c;
-  const sig = `${s.t}${s.l}${can}${S.vets}`;
-  return [sig, `<div class="ic" style="background:${ut.c}">${ut.n[0]}</div><div class="mid"><b>${ut.n}</b><span class="lv">Lv.${s.l}</span> <span class="stars">${'★'.repeat(Math.min(st, 6))}${st > 6 ? '+' + (st - 6) : ''}</span><small>${fmt(unitDps(S, k))} ضرر/ث · ${men(s.l)} ${men(s.l) > 1 ? 'جنود' : 'جندي'}</small><div class="bar"><i style="width:${(s.l % 25) / 25 * 100}%"></i></div></div><button class="buy${can ? '' : ' off'}" data-unit="${k}"><small>ترقية</small>${fmt(c)}</button>`];
-}
-function wallHTML() {
-  const max = S.wall >= WALL_MAX, c = max ? 0 : wallCost(S), can = !max && S.cash >= c;
-  return [`${S.wall}${can}${c}`, `<div class="ic" style="background:#86725a">▦</div><div class="mid"><b>السور</b><span class="lv">Lv.${S.wall + 1}</span><small>${wallH(S.wall)} م${max ? ' · أعلى ارتفاع' : ' · الجاي ' + wallH(S.wall + 1) + ' م'}</small><div class="bar"><i style="width:${S.wall / WALL_MAX * 100}%"></i></div></div><button class="buy${max ? ' max' : can ? '' : ' off'}" data-wall="1">${max ? 'MAX' : `<small>تعلية</small>${fmt(c)}`}</button>`];
-}
-function updatePanel() {
-  for (let k = 0; k < 5; k++) { const [sig, h] = rowHTML(k); if (lastSig[k] !== sig) { lastSig[k] = sig; $('#r' + k).innerHTML = h; } }
-  const [sig, h] = wallHTML(); if (lastSig.w !== sig) { lastSig.w = sig; $('#rw').innerHTML = h; }
-}
-function doBuy(btn) {
-  let ok = false;
-  if (btn.dataset.unit) ok = buyUnit(S, +btn.dataset.unit);
-  if (ok) sfx("buy");
-  else if (btn.dataset.wall) { ok = buyWall(S); if (ok) { B.H = wallH(S.wall); shake = 4; sfx("wall"); } }
-  else if (btn.dataset.slot) { if (S.offer) showOffer(); else if (openSlot(S, +btn.dataset.slot)) { save(); showOffer(); } return false; }
-  if (ok) { updatePanel(); hud(); }
-  return ok;
-}
-let holdT = 0, holdBtn = null;
-panel.addEventListener('pointerdown', e => {
-  const b = e.target.closest('.buy'); if (!b) return;
-  holdBtn = b.parentNode.id; doBuy(b);
-  const again = d => { holdT = setTimeout(() => { const nb = $('#' + holdBtn + ' .buy'); if (nb && doBuy(nb)) again(Math.max(45, d * .82)); }, d); };
-  if (!b.dataset.slot) again(380);
-});
-const stopHold = () => { clearTimeout(holdT); holdBtn = null; save(); };
-addEventListener('pointerup', stopHold); addEventListener('pointercancel', stopHold);
-panel.addEventListener('scroll', stopHold);
-
-// ---- overlays ----
-const ov = $('#ov');
-function overlay(html) { ov.innerHTML = `<div class="pop">${html}</div>`; ov.classList.add('on'); paused = true; }
-function closeOv() { ov.classList.remove('on'); ov.innerHTML = ''; paused = false; }
-function showOffer() {
-  const o = S.offer; if (!o) return;
-  const card = t => `<div class="pick"><div class="ic" style="background:${UT[t].c}">${UT[t].n[0]}</div><b>${UT[t].n}</b><small>${UT[t].d}</small><button data-pick="${t}">اختار</button></div>`;
-  overlay(`<h2>وحدة جديدة</h2><p>اختار وحدة للمكان ${o.k + 1}</p><div class="picks">${card(o.a)}${o.b ? card(o.b) : ''}</div>`);
-}
-ov.addEventListener('click', e => {
-  const t = e.target.closest('button'); if (!t) return;
-  if (t.dataset.pick) { pickOffer(S, t.dataset.pick); save(); sfx("pick"); closeOv(); lastSig = {}; updatePanel(); banner(UT[t.dataset.pick].n + ' انضم للسور'); }
-  else if (t.dataset.go) { closeOv(); startLevel(); }
-});
-function startLevel() {
-  B = newBattle(S); lastSig = {}; hud(); updatePanel();
-  const i = B.info, ci = cityInfo(i.c);
-  if (i.boss) sfx("boss");
-  banner(i.cityBoss ? 'زعيم المدينة!' : i.boss ? 'موجة الزعيم' : i.i === 1 ? ci.name : `${i.c}-${i.i}`);
-  save();
-}
-function onEnd() {
-  if (B.phase === 'won') {
-    const r = winLevel(S, B); save();
-    sfx("win", r.city);
-    if (r.city) {
-      overlay(`<h2 class="win">صمدت ${cityInfo(r.from).name}!</h2><p>جيشك يرجع من الصفر بالمدينة الجاية، بس خبرته تبقى</p><div class="vet">+${r.gain} محارب قديم · كل واحد +2% ضرر للأبد<br>المجموع: ★${S.vets} = +${S.vets * 2}% ضرر</div><div class="big">+${fmt(r.bonus + r.supply)} ●</div><p>المدينة الجاية: ${cityInfo(r.to).name} (${cityLen(r.to)} مرحلة)</p><button data-go="1">على الطريق</button>`);
-    } else {
-      overlay(`<h2 class="win">${B.info.boss ? 'انهزم الزعيم!' : 'صمد السور'}</h2><p>${r.perfect ? 'ولا زومبي عبر' : `عبر ${LIVES - B.lives} زومبي`}</p><div class="big">+${fmt(r.bonus)} ●</div><button data-go="1">المرحلة الجاية</button>`);
-    }
-  } else {
-    const pct = Math.floor(B.killed / B.info.N * 100);
-    const back = loseLevel(S, B); save();
-    sfx("lose");
-    const tip = S.slots.some((s, k) => s && S.cash >= unitCost(S, k)) ? 'عندك فلوس، رقّي جيشك قبل ما ترجع' : S.wall < WALL_MAX && S.cash >= wallCost(S) ? 'علّي السور' : 'الزعيم يحتاج جيش أقوى: العب المراحل اللي قبله وجمّع فلوس';
-    overlay(`<h2 class="lose">سقط السور</h2><p>قتلت ${pct}% من الموجة</p><p>ترجع للمرحلة ${locate(back).i}</p><p style="color:var(--gold)">${tip}</p><button data-go="1">حاول مرة ثانية</button>`);
-  }
-  B.phase = 'done';
-}
-
-$('#spd').onclick = () => { speed = speed === 1 ? 2 : 1; $('#spd').textContent = 'x' + speed; $('#spd').classList.toggle('on', speed > 1); };
-document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
-
-// ---- loop ----
-let last = performance.now(), hudT = 0;
-function loop(now) {
-  const real = Math.min(.05, (now - last) / 1000); last = now;
-  if (!paused && B.phase === 'play') {
-    const n = speed * 2, dt = real * speed / n;
-    for (let i = 0; i < n; i++) step(S, B, dt);
-    while (B.ev.length) { const e = B.ev.shift(); if (e === "giant") { banner("العملاق قادم!"); shake = 8; sfx("giant"); } else if (e === "over") { shake = Math.max(shake, 3); sfx("over"); } }
-    if (B.phase !== 'play') setTimeout(onEnd, 400);
-  }
-  render(paused ? 0 : real * speed);
-  if ((hudT += real) > .15) { hudT = 0; hud(); updatePanel(); }
-  if (bannerT > 0 && (bannerT -= real) <= 0) $('#banner').classList.remove('on');
-  if (now - lastSave > 5000) { lastSave = now; save(); }
-  requestAnimationFrame(loop);
-}
-resize(); buildPanel(); startLevel();
-if (S.offer) showOffer();
-requestAnimationFrame(loop);
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
-</script>
+<script src="js/core.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/render.js"></script>
+<script src="js/ui.js"></script>
 </body>
 </html>
