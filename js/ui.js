@@ -407,7 +407,14 @@ function loop(now) {
 }
 
 // ---------------- start ----------------
-resize();
+// iOS home-screen apps report a viewport one status bar shorter than the screen they draw on; fill the whole screen.
+function fitScreen() {
+  const h = navigator.standalone && innerWidth < innerHeight ? Math.max(innerHeight, screen.height) : innerHeight;
+  document.documentElement.style.setProperty("--appH", h + "px");
+  resize();
+}
+addEventListener("resize", fitScreen);
+fitScreen();
 const t0 = Date.now(), off = offlineGain(S, t0);
 ensureDay(S, t0); ensureWeek(S, t0);
 if (unlocked(S, 'events')) facTick(S, t0);
