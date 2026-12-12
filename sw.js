@@ -1,10 +1,10 @@
 // Offline cache. Bump VERSION whenever any file changes.
-const VERSION = 'mitras-v11';
+const VERSION = 'mitras-v12';
 const FILES = ['./', './index.html', './js/core.js', './js/audio.js', './js/render.js', './js/ui.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
