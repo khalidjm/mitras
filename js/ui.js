@@ -358,7 +358,7 @@ function onEnd() {
     const r = winLevel(S, B); save();
     sfx('win', r.city);
     if (r.city) overlay(`<h2 class="win">صمدت ${cityInfo(r.from).name}!</h2><p>جيشك يرجع من الصفر بالمدينة الجاية، بس خبرته تبقى</p><div class="vet">+${r.gain} محارب قديم · كل واحد +2% ضرر للأبد<br>المجموع: ★${S.vets} = +${S.vets * 2}% ضرر</div><div class="big">+${fmt(r.bonus + r.supply)} ● +${r.gems} ◆</div><p>المدينة الجاية: ${cityInfo(r.to).name} (${cityLen(r.to)} مرحلة)</p><button data-go="1">على الطريق</button>`);
-    else overlay(`<h2 class="win">${B.info.boss ? 'انهزم الزعيم!' : 'صمد السور'}</h2><p>${r.perfect ? 'ولا زومبي عبر' : `عبر ${B.maxLives - B.lives} زومبي`}</p><div class="big">+${fmt(r.bonus)} ● +${r.gems} ◆</div><button data-go="1">المرحلة الجاية</button>`);
+    else { banner(`${B.info.boss ? 'انهزم الزعيم!' : 'صمد السور'}  +${fmt(r.bonus)} ●  +${r.gems} ◆`, 1.6); setTimeout(() => B.phase === 'done' && B.mode === 'camp' && startLevel(), 1500); }
     showUnlocks(r.unlocks);
   } else {
     const pct = Math.floor(B.killed / B.info.N * 100), back = loseLevel(S, B); save();

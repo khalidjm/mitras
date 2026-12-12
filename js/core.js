@@ -489,6 +489,7 @@ function newBattle(S) {
   const info = levelInfo(S.level), B = baseBattle(S, info, maxLives(S));
   if (info.giants) B.giantAt.push(Math.floor(info.N * .6));
   if (info.giants > 1) B.giantAt.push(Math.floor(info.N * .85));
+  lead(B);
   initCooldowns(S, B);
   return B;
 }
@@ -500,6 +501,7 @@ function waveInfo(S, w) {
 function newEndless(S) {
   const B = baseBattle(S, waveInfo(S, 1), 10);
   B.wave = 1;
+  lead(B);
   initCooldowns(S, B);
   return B;
 }
@@ -508,6 +510,11 @@ function nextWave(B, S) {
   B.info = waveInfo(S, B.wave);
   B.spawned = 0; B.spawnAcc = 0; B.endT = 0;
   if (B.info.giants) B.giantAt = [Math.floor(B.info.N * .5)];
+  lead(B);
+}
+// the first few start near the wall so a level or wave gets going within seconds, not after a long walk in
+function lead(B) {
+  for (let k = 0; k < 3; k++) { spawnZ(B, pickType(B.info)).x = 3 + k * 1.5 + Math.random(); B.spawned++; }
 }
 function pickEndless(S, B, id) {
   if (B.phase !== 'pick') return;
