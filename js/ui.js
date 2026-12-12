@@ -414,6 +414,7 @@ function fitScreen() {
   resize();
 }
 addEventListener("resize", fitScreen);
+addEventListener("scroll", () => scrollY && scrollTo(0, 0)); // the full-height page is taller than iOS's viewport: keep it pinned
 fitScreen();
 const t0 = Date.now(), off = offlineGain(S, t0);
 ensureDay(S, t0); ensureWeek(S, t0);
