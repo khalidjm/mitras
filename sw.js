@@ -1,6 +1,6 @@
 // Offline cache. Bump VERSION whenever any file changes.
-const VERSION = 'mitras-v12';
-const FILES = ['./', './index.html', './js/core.js', './js/audio.js', './js/render.js', './js/ui.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
+const VERSION = 'mitras-v13';
+const FILES = ['./', './index.html', './js/core.js', './js/audio.js', './js/render.js', './js/ui.js', './js/dbg.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', e => {
