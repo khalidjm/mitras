@@ -37,7 +37,8 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 .sk{width:52px;height:52px;border-radius:50%;border:2px solid #0008;position:relative;overflow:hidden;color:#fff;font:800 11px Tajawal;background:var(--c,#444);box-shadow:0 2px 8px #0008;padding:0}
 .sk::after{content:"";position:absolute;left:0;right:0;top:0;height:var(--p,0%);background:#000a}
 .sk span{position:relative;z-index:1;text-shadow:0 1px 2px #000}
-.sk.cool span{opacity:0}
+.sk.cool span{opacity:.3}
+.sk svg{width:30px;height:30px;display:block;margin:auto;color:#14110e;filter:drop-shadow(0 1px 0 #fff6)}
 .sk b{position:absolute;inset:0;display:grid;place-items:center;z-index:2;font-size:16px;text-shadow:0 1px 3px #000}
 .sk.ready{animation:pulse 1.2s infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 4px #ffe08a88,0 2px 8px #0008}}

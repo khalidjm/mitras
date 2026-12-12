@@ -48,7 +48,7 @@ function skillBar() {
     const id = S.skEq[i];
     if (!id) { h += `<button class="sk empty" data-tab="skills">+</button>`; continue; }
     const cd = B.cd[id] || 0, tot = skCd(S, B, id), pct = cd > 0 ? cd / tot * 100 : 0;
-    h += `<button class="sk${cd > 0 ? ' cool' : ' ready'}" data-cast="${id}" style="--c:${SK[id].c};--p:${pct}%"><span>${SK[id].n.split(' ')[0]}</span>${cd > 0 ? `<b>${Math.ceil(cd)}</b>` : ''}</button>`;
+    h += `<button class="sk${cd > 0 ? ' cool' : ' ready'}" data-cast="${id}" style="--c:${SK[id].c};--p:${pct}%"><span>${icon(id, SK[id].n.split(' ')[0])}</span>${cd > 0 ? `<b>${Math.ceil(cd)}</b>` : ''}</button>`;
   }
   if (unlocked(S, 'auto')) h += `<button class="sk auto${S.auto ? ' on' : ''}" data-auto="1"><span>أوتو</span></button>`;
   if (el.dataset.h !== h) { el.innerHTML = h; el.dataset.h = h; }
@@ -369,7 +369,7 @@ function onEnd() {
   B.phase = 'done';
 }
 
-$('#spd').onclick = () => { speed = speed === 1 ? 2 : 1; $('#spd').textContent = 'x' + speed; $('#spd').classList.toggle('on', speed > 1); };
+$('#spd').onclick = () => { speed = speed >= 4 ? 1 : speed * 2; $('#spd').textContent = 'x' + speed; $('#spd').classList.toggle('on', speed > 1); };
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
 
 // ---------------- loop ----------------
