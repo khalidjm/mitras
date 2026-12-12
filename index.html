@@ -24,6 +24,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1
 .pill.cash{color:var(--gold)} .pill.life{color:#ff7a66}
 #spd{border:0;background:var(--card2);color:var(--ink);font:800 14px Tajawal;border-radius:8px;padding:4px 9px}
 #spd.on{background:var(--blue)}
+#snd{border:0;background:var(--card2);border-radius:8px;padding:3px 7px;font-size:15px}
 #stage{position:relative;flex:0 0 auto;height:min(36vh,330px)}
 canvas{display:block;width:100%;height:100%;touch-action:none}
 #prog{position:absolute;left:10px;right:10px;bottom:6px;height:7px;background:#0008;border-radius:4px;overflow:hidden}
@@ -68,6 +69,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
     <div class="city"><span id="cityN">—</span><small id="lvN">—</small></div>
     <span class="pill life" id="lives">♥ 20</span>
     <span class="pill cash" id="cash">0</span>
+    <button id="snd" aria-label="الصوت">🔊</button>
     <button id="spd">x1</button>
   </div>
   <div id="stage"><canvas id="cv"></canvas><div id="dps"></div><div id="banner"></div><div id="prog"><i></i></div></div>
@@ -77,6 +79,8 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 
 <script id="core">
 // ===== CORE: pure game logic, no DOM. sim.js runs this headless in jsc. =====
+// Sound hook: the UI replaces this; the headless sim keeps the no-op.
+let sfx = () => {};
 const ROMAN = ['', '', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
 const CITY_BASE = [
   { n: 'بستان النخيل', sky: ['#22324f', '#e58a4c'], gr: '#4a3a24', deco: 'palm' },
@@ -219,6 +223,7 @@ function hit(S, B, z, d) {
     z.dead = true;
     const c = B.info.cpk * ZT[z.t].cash;
     B.cash += c; S.cash += c; S.kills++; B.killed++;
+    sfx("die", z.t);
     if (B.fx.length < 40 && (z.t !== 'walk' || Math.random() < .25)) B.fx.push({ x: zx(B, z), y: zy(B, z) + 1, txt: c, t: 0 });
   }
 }
@@ -254,6 +259,7 @@ function fire(S, B, k, ut, dmg) {
     const near = list.slice().sort((a, b) => zx(B, a) - zx(B, b)).slice(0, ut.targets);
     for (const z of near) hit(S, B, z, dmg * .55);
   } else hit(S, B, t, dmg);
+  sfx("shot", ut.kind);
   if (B.tr.length < 60) B.tr.push({ k, x: tx, y: ty, t: 0, kind: ut.kind });
   return true;
 }
@@ -315,6 +321,7 @@ function step(S, B, dt) {
     const hits = B.Z.filter(z => !z.dead && Math.hypot(zx(B, z) - sh.x, zy(B, z) - sh.y) <= sh.r);
     const d = sh.dmg * (hits.length > 5 ? 5 / hits.length : 1);
     for (const z of hits) hit(S, B, z, d);
+    sfx("boom");
     if (B.fx.length < 50) B.fx.push({ boom: 1, x: sh.x, y: sh.y, r: sh.r, t: 0 });
   }
   B.Z = B.Z.filter(z => !z.dead);
@@ -358,6 +365,113 @@ try { S = JSON.parse(localStorage.getItem(SAVE)) || newState(); } catch { S = ne
 if (!S.slots || !S.slots[0]) S = newState();
 let B = newBattle(S), speed = 1, paused = false, lastSave = 0;
 const save = () => { try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch {} };
+
+// ---- sound: everything is synthesized with WebAudio, no audio files ----
+// mode: 2 = sound + music, 1 = sound only, 0 = muted
+const SND = { ctx: null, master: null, sfxG: null, musG: null, noise: null, mode: +(localStorage.getItem('mitras.snd') ?? 2), last: {} };
+const MUS = { step: 0, next: 0, timer: 0 };
+const mtof = m => 440 * 2 ** ((m - 69) / 12);
+const R = (a, b) => a + Math.random() * (b - a);
+function gainNode(to, v) { const g = SND.ctx.createGain(); g.gain.value = v; g.connect(to); return g; }
+function audioInit() {
+  if (SND.ctx) { if (SND.ctx.state !== 'running') SND.ctx.resume(); return; }
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  const a = SND.ctx = new AC();
+  const comp = a.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 5; comp.connect(a.destination);
+  SND.master = gainNode(comp, 1);
+  SND.sfxG = gainNode(SND.master, .5);
+  SND.musG = gainNode(SND.master, .2);
+  const buf = a.createBuffer(1, a.sampleRate, a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  SND.noise = buf;
+  const s = a.createBufferSource(); s.buffer = a.createBuffer(1, 1, 22050); s.connect(a.destination); s.start(0); // iOS unlock inside the tap
+  applyMode();
+  MUS.next = a.currentTime + .15; MUS.timer = setInterval(musTick, 70);
+}
+function applyMode() {
+  $('#snd').textContent = ['🔇', '🔈', '🔊'][SND.mode];
+  if (!SND.ctx) return;
+  const t = SND.ctx.currentTime;
+  SND.master.gain.setTargetAtTime(SND.mode ? 1 : 0, t, .05);
+  SND.musG.gain.setTargetAtTime(SND.mode === 2 ? .2 : 0, t, .2);
+}
+$('#snd').onclick = () => { SND.mode = (SND.mode + 2) % 3; localStorage.setItem('mitras.snd', SND.mode); audioInit(); applyMode(); };
+applyMode();
+addEventListener('pointerdown', audioInit, true);
+addEventListener('touchend', audioInit, true);
+document.addEventListener('visibilitychange', () => { if (SND.ctx) document.hidden ? SND.ctx.suspend() : SND.ctx.resume(); });
+
+// stops 40 soldiers firing at once from turning into noise
+function gate(name, gap) { const t = SND.ctx.currentTime; if ((SND.last[name] || 0) > t - gap) return false; SND.last[name] = t; return true; }
+function env(g, t, a, peak, dec) { g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + dec); }
+function noise(t, { f = 1000, q = 1, type = 'bandpass', peak = .5, a = .002, dec = .1, sweep = 0, out = SND.sfxG }) {
+  const c = SND.ctx, s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain();
+  s.buffer = SND.noise;
+  fl.type = type; fl.Q.value = q; fl.frequency.setValueAtTime(f, t);
+  if (sweep) fl.frequency.exponentialRampToValueAtTime(sweep, t + a + dec);
+  env(g, t, a, peak, dec);
+  s.connect(fl); fl.connect(g); g.connect(out);
+  s.start(t, Math.random() * .8); s.stop(t + a + dec + .05);
+}
+function tone(t, { f = 440, to = 0, type = 'square', peak = .2, a = .005, dec = .15, det = 0, out = SND.sfxG }) {
+  const c = SND.ctx, o = c.createOscillator(), g = c.createGain();
+  o.type = type; o.detune.value = det; o.frequency.setValueAtTime(f, t);
+  if (to) o.frequency.exponentialRampToValueAtTime(to, t + a + dec);
+  env(g, t, a, peak, dec);
+  o.connect(g); g.connect(out); o.start(t); o.stop(t + a + dec + .05);
+}
+const SFX = {
+  shot(kind) {
+    const t = SND.ctx.currentTime;
+    if (kind === 'tip') { if (!gate('tip', .07)) return; noise(t, { f: R(1800, 2400), q: .8, peak: .35, dec: .07 }); tone(t, { f: 180, to: 60, type: 'triangle', peak: .22, dec: .06 }); }
+    else if (kind === 'near') { if (!gate('near', .045)) return; noise(t, { f: R(2600, 3300), q: 1.2, peak: .2, dec: .035 }); }
+    else if (kind === 'pierce') { if (!gate('pierce', .15)) return; noise(t, { f: 1400, q: .6, peak: .5, dec: .18, sweep: 400 }); tone(t, { f: 900, to: 120, type: 'sawtooth', peak: .1, dec: .12 }); noise(t + .06, { f: 3000, q: 2, peak: .05, dec: .3 }); }
+    else if (kind === 'splash') { if (!gate('thump', .12)) return; tone(t, { f: 150, to: 50, type: 'sine', peak: .4, dec: .12 }); noise(t, { f: 500, type: 'lowpass', peak: .18, dec: .08 }); }
+    else if (kind === 'cone') { if (!gate('cone', .09)) return; noise(t, { f: R(600, 900), q: .5, peak: .16, a: .02, dec: .16, sweep: 300 }); }
+  },
+  boom() { if (!gate('boom', .08)) return; const t = SND.ctx.currentTime; noise(t, { f: 900, type: 'lowpass', peak: .55, dec: .45, sweep: 80 }); tone(t, { f: 90, to: 30, type: 'sine', peak: .5, dec: .35 }); },
+  die(type) {
+    const small = type === 'walk' || type === 'run';
+    if (small ? !gate('die', .06) || Math.random() < .5 : !gate('dieH', .1)) return;
+    const t = SND.ctx.currentTime, big = type === 'giant' ? 3 : type === 'heavy' ? 1.6 : 1;
+    noise(t, { f: R(500, 800) / big, q: 2, peak: .16, dec: .09 * big });
+    tone(t, { f: R(140, 200) / big, to: R(60, 90) / big, type: 'sawtooth', peak: .05 * big, a: .01, dec: .18 * big });
+  },
+  over() { const t = SND.ctx.currentTime; tone(t, { f: 220, to: 110, type: 'square', peak: .16, dec: .25 }); tone(t + .12, { f: 165, to: 80, type: 'square', peak: .14, dec: .3 }); },
+  giant() { const t = SND.ctx.currentTime; for (let i = 0; i < 3; i++) tone(t + i * .05, { f: 70 + i * 7, to: 40, type: 'sawtooth', peak: .22, a: .15, dec: 1.1, det: i * 12 }); noise(t, { f: 300, type: 'lowpass', peak: .3, a: .2, dec: 1 }); },
+  boss() { const t = SND.ctx.currentTime; for (const d of [0, .3]) { tone(t + d, { f: 110, type: 'sawtooth', peak: .14, dec: .25 }); noise(t + d, { f: 150, type: 'lowpass', peak: .4, dec: .2 }); } },
+  buy() { if (!gate('buy', .04)) return; const t = SND.ctx.currentTime; tone(t, { f: R(980, 1050), peak: .07, dec: .05 }); tone(t + .04, { f: 1480, peak: .05, dec: .07 }); },
+  wall() { const t = SND.ctx.currentTime; noise(t, { f: 200, type: 'lowpass', peak: .6, dec: .3 }); tone(t, { f: 110, to: 55, type: 'triangle', peak: .4, dec: .3 }); noise(t + .15, { f: 1500, peak: .12, dec: .2 }); },
+  pick() { const t = SND.ctx.currentTime; [523, 659, 784].forEach((f, i) => tone(t + i * .07, { f, peak: .09, dec: .12 })); },
+  win(city) {
+    const t = SND.ctx.currentTime, n = city ? [523, 659, 784, 1047, 784, 1047] : [392, 523, 659, 784];
+    n.forEach((f, i) => { tone(t + i * .11, { f, peak: .11, dec: .22 }); tone(t + i * .11, { f: f / 2, type: 'triangle', peak: .12, dec: .25 }); });
+  },
+  lose() { const t = SND.ctx.currentTime; [392, 370, 349, 262].forEach((f, i) => tone(t + i * .22, { f, peak: .11, dec: .3 })); tone(t + .88, { f: 131, type: 'triangle', peak: .2, dec: .8 }); },
+};
+sfx = (name, arg) => { if (SND.ctx && SND.mode && SND.ctx.state === 'running') SFX[name](arg); };
+
+// Music: a tense A-minor loop (Am F Dm E); faster with a snare on boss levels, a soft pad between battles.
+function musTick() {
+  const c = SND.ctx;
+  if (c.state !== 'running' || SND.mode < 2) { MUS.next = c.currentTime + .1; return; }
+  const boss = B.info.boss, spb = 60 / (boss ? 126 : 104) / 2, o = SND.musG;
+  while (MUS.next < c.currentTime + .25) {
+    const s = MUS.step % 32, bar = s >> 3, i = s & 7, root = [45, 41, 38, 40][bar], t = MUS.next;
+    if (paused || B.phase !== 'play') {
+      if (i === 0) { tone(t, { f: mtof(root), type: 'triangle', peak: .18, a: .4, dec: 1.6, out: o }); tone(t, { f: mtof(root + 19), type: 'sine', peak: .05, a: .5, dec: 1.4, out: o }); }
+    } else {
+      tone(t, { f: mtof(root + (i === 3 || i === 7 ? 12 : 0)), type: 'triangle', peak: .3, dec: spb * .9, out: o });
+      if (i % 4 === 0) tone(t, { f: 120, to: 40, type: 'sine', peak: .5, dec: .15, out: o });
+      if (i % 2) noise(t, { f: 7000, type: 'highpass', peak: .05, dec: .03, out: o });
+      if (boss && i % 4 === 2) noise(t, { f: 1800, q: .7, peak: .22, dec: .1, out: o });
+      const k = [0, 3, 6].indexOf(i);
+      if ((bar === 1 || bar === 3) && k >= 0) tone(t, { f: mtof(root + 24 + [0, bar === 3 ? 4 : 3, 7][k]), peak: .06, dec: spb * 1.6, out: o });
+    }
+    MUS.next += spb; MUS.step++;
+  }
+}
 
 const fmt = n => {
   if (n < 1000) return n < 10 && n % 1 ? n.toFixed(1) : Math.floor(n) + '';
@@ -561,7 +675,8 @@ function updatePanel() {
 function doBuy(btn) {
   let ok = false;
   if (btn.dataset.unit) ok = buyUnit(S, +btn.dataset.unit);
-  else if (btn.dataset.wall) { ok = buyWall(S); if (ok) { B.H = wallH(S.wall); shake = 4; } }
+  if (ok) sfx("buy");
+  else if (btn.dataset.wall) { ok = buyWall(S); if (ok) { B.H = wallH(S.wall); shake = 4; sfx("wall"); } }
   else if (btn.dataset.slot) { if (S.offer) showOffer(); else if (openSlot(S, +btn.dataset.slot)) { save(); showOffer(); } return false; }
   if (ok) { updatePanel(); hud(); }
   return ok;
@@ -588,18 +703,20 @@ function showOffer() {
 }
 ov.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
-  if (t.dataset.pick) { pickOffer(S, t.dataset.pick); save(); closeOv(); lastSig = {}; updatePanel(); banner(UT[t.dataset.pick].n + ' انضم للسور'); }
+  if (t.dataset.pick) { pickOffer(S, t.dataset.pick); save(); sfx("pick"); closeOv(); lastSig = {}; updatePanel(); banner(UT[t.dataset.pick].n + ' انضم للسور'); }
   else if (t.dataset.go) { closeOv(); startLevel(); }
 });
 function startLevel() {
   B = newBattle(S); lastSig = {}; hud(); updatePanel();
   const i = B.info, ci = cityInfo(i.c);
+  if (i.boss) sfx("boss");
   banner(i.cityBoss ? 'زعيم المدينة!' : i.boss ? 'موجة الزعيم' : i.i === 1 ? ci.name : `${i.c}-${i.i}`);
   save();
 }
 function onEnd() {
   if (B.phase === 'won') {
     const r = winLevel(S, B); save();
+    sfx("win", r.city);
     if (r.city) {
       overlay(`<h2 class="win">صمدت ${cityInfo(r.from).name}!</h2><p>جيشك يرجع من الصفر بالمدينة الجاية، بس خبرته تبقى</p><div class="vet">+${r.gain} محارب قديم · كل واحد +2% ضرر للأبد<br>المجموع: ★${S.vets} = +${S.vets * 2}% ضرر</div><div class="big">+${fmt(r.bonus + r.supply)} ●</div><p>المدينة الجاية: ${cityInfo(r.to).name} (${cityLen(r.to)} مرحلة)</p><button data-go="1">على الطريق</button>`);
     } else {
@@ -608,6 +725,7 @@ function onEnd() {
   } else {
     const pct = Math.floor(B.killed / B.info.N * 100);
     const back = loseLevel(S, B); save();
+    sfx("lose");
     const tip = S.slots.some((s, k) => s && S.cash >= unitCost(S, k)) ? 'عندك فلوس، رقّي جيشك قبل ما ترجع' : S.wall < WALL_MAX && S.cash >= wallCost(S) ? 'علّي السور' : 'الزعيم يحتاج جيش أقوى: العب المراحل اللي قبله وجمّع فلوس';
     overlay(`<h2 class="lose">سقط السور</h2><p>قتلت ${pct}% من الموجة</p><p>ترجع للمرحلة ${locate(back).i}</p><p style="color:var(--gold)">${tip}</p><button data-go="1">حاول مرة ثانية</button>`);
   }
@@ -624,7 +742,7 @@ function loop(now) {
   if (!paused && B.phase === 'play') {
     const n = speed * 2, dt = real * speed / n;
     for (let i = 0; i < n; i++) step(S, B, dt);
-    while (B.ev.length) { const e = B.ev.shift(); if (e === 'giant') { banner('العملاق قادم!'); shake = 8; } else if (e === 'over') shake = Math.max(shake, 3); }
+    while (B.ev.length) { const e = B.ev.shift(); if (e === "giant") { banner("العملاق قادم!"); shake = 8; sfx("giant"); } else if (e === "over") { shake = Math.max(shake, 3); sfx("over"); } }
     if (B.phase !== 'play') setTimeout(onEnd, 400);
   }
   render(paused ? 0 : real * speed);
