@@ -65,6 +65,10 @@ const SFX = {
     else if (kind === "nade") { if (!gate("nade", .1)) return; tone(t, { f: 260, to: 120, type: "triangle", peak: .15, dec: .08 }); }
     else if (kind === "rocket") { if (!gate("rocket", .15)) return; noise(t, { f: 700, q: .5, peak: .4, a: .02, dec: .35, sweep: 2500 }); }
     else if (kind === "shotgun") { if (!gate("shotgun", .12)) return; noise(t, { f: 1200, q: .5, peak: .5, dec: .12, sweep: 300 }); tone(t, { f: 120, to: 50, type: "sine", peak: .3, dec: .1 }); }
+    else if (kind === "volt") { if (!gate("volt", .1)) return; tone(t, { f: R(900, 1300), to: 200, type: "sawtooth", peak: .08, dec: .1 }); noise(t, { f: 4000, q: 2, peak: .15, dec: .08 }); }
+    else if (kind === "net") { if (!gate("net", .12)) return; noise(t, { f: 500, q: .7, peak: .18, a: .03, dec: .2, sweep: 1500 }); }
+    else if (kind === "mortar") { if (!gate("mortar", .15)) return; tone(t, { f: 95, to: 40, type: "sine", peak: .5, dec: .2 }); noise(t, { f: 350, type: "lowpass", peak: .3, dec: .15 }); }
+    else if (kind === "dushka") { if (!gate("dushka", .06)) return; noise(t, { f: R(1500, 1900), q: 1, peak: .3, dec: .05 }); tone(t, { f: 140, to: 60, type: "square", peak: .07, dec: .04 }); }
     else if (kind === "cmd") { if (!gate("cmd", .1)) return; noise(t, { f: 2000, q: 1, peak: .3, dec: .06 }); tone(t, { f: 220, to: 70, type: "square", peak: .08, dec: .05 }); }
   },
   boom() { if (!gate('boom', .08)) return; const t = SND.ctx.currentTime; noise(t, { f: 900, type: 'lowpass', peak: .55, dec: .45, sweep: 80 }); tone(t, { f: 90, to: 30, type: 'sine', peak: .5, dec: .35 }); },

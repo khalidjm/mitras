@@ -40,6 +40,12 @@ function drawBack(ci, c) {
     else if (d === 'tower') { const h = 60 + (i * 13) % 30; px(x, base - h, 18, h, '#11131b99'); px(x + 6, base - h + 10, 3, 3, '#ffd77a77'); }
     else if (d === 'pylon') { px(x + 6, base - 70, 3, 70, '#0e121899'); px(x, base - 62, 15, 2, '#0e121899'); px(x + 2, base - 54, 11, 2, '#0e121899'); }
     else if (d === 'bridge') { px(0, base - 34, WX, 4, '#14161e77'); px(x, base - 34, 4, 34, '#14161e99'); }
+    else if (d === 'market') { px(x, base - 24, 34, 24, '#1e161499'); for (let a = 0; a < 4; a++) px(x - 2 + a * 9.5, base - 30, 9, 6, a % 2 ? '#c0603a77' : '#e0c09077'); }
+    else if (d === 'crane') { px(x + 10, base - 80, 4, 80, '#0f1a2299'); px(x - 14, base - 80, 50, 4, '#0f1a2299'); px(x - 12, base - 76, 1, 24, '#0f1a2277'); px(x - 16, base - 52, 8, 6, '#0f1a2299'); }
+    else if (d === 'derrick') { ctx.fillStyle = '#120c0899'; ctx.beginPath(); ctx.moveTo(x, base); ctx.lineTo(x + 9, base - 62); ctx.lineTo(x + 18, base); ctx.fill(); if (i % 2) px(x + 26, base - 40 - 6 * Math.sin(performance.now() / 120 + i), 5, 12, '#ff8a3a99'); if (i % 2) px(x + 27, base - 28, 3, 28, '#120c0899'); }
+    else if (d === 'peak') { ctx.fillStyle = '#2a334899'; ctx.beginPath(); ctx.moveTo(x - 50, base); ctx.lineTo(x + 10, base - 70 - (i * 17) % 30); ctx.lineTo(x + 70, base); ctx.fill(); px(x + 4, base - 70 - (i * 17) % 30, 12, 6, '#e8eef899'); }
+    else if (d === 'spiral') { if (i === 3) { for (let a = 0; a < 7; a++) { const w = 44 - a * 5; px(x - w / 2, base - 12 - a * 12, w, 12, a % 2 ? '#5a3a2299' : '#4a2e1a99'); } px(x - 3, base - 100, 6, 16, '#4a2e1a99'); } else px(x, base - 14, 26, 14, '#2a1a1066'); }
+    else if (d === 'stadium') { if (i % 3 === 0) { px(x + 8, base - 90, 3, 90, '#0a0e1699'); px(x, base - 96, 20, 8, '#0a0e16aa'); for (let a = 0; a < 3; a++) px(x + 2 + a * 6, base - 94, 4, 4, '#fff6c0cc'); } else px(x - 10, base - 26, 60, 26, '#0a0e1688'); }
     else if (d === 'zig') { for (let a = 0; a < 4; a++) px(x - 24 + a * 8, base - 12 - a * 10, 48 - a * 16, 10, '#3a221277'); }
   }
   ctx.fillStyle = ci.gr; ctx.fillRect(0, GY, W, Hc - GY);
@@ -76,7 +82,8 @@ function soldier(x, y, s, col, aim, gun, stun, big) {
   if (stun) { ctx.fillStyle = '#ffe060'; ctx.font = `${8 * s}px sans-serif`; ctx.fillText('✦', x - 3 * s, y - 14 * s - 3 * Math.sin(performance.now() / 150)); }
 }
 const muzzle = {};
-const GUN = { tip: 7, near: 6, pierce: 10, splash: 6, cone: 5 };
+const GUN = { tip: 7, near: 6, pierce: 10, splash: 6, cone: 5, chain: 5, net: 6 };
+const GUN_SND = { rocket: 8, mortar: 4, dushka: 9 }; // weapons whose length differs from their kind
 function drawArmy() {
   const top = sy(B.H) - 4, s = Math.max(1, Math.min(2.2, Z / 9));
   const x0 = sx(0) + 4 * s;
@@ -86,7 +93,7 @@ function drawArmy() {
     const ut = UT[sl.t], m = men(sl.l), mz = muzzle[k];
     for (let i = 0; i < m; i++) {
       const x = x0 + col * 6.5 * s, row = col % 2;
-      soldier(x, top - row * 3 * s, s, ut.c, mz && mz.t < .12 ? mz.a : -.15, ut.snd === 'rocket' ? 8 : GUN[ut.kind], B.stun[k] > 0);
+      soldier(x, top - row * 3 * s, s, ut.c, mz && mz.t < .12 ? mz.a : -.15, GUN_SND[ut.snd] || GUN[ut.kind], B.stun[k] > 0);
       if (mz && mz.t < .05 && i === 0) px(x - 1 * s + Math.cos(mz.a + Math.PI) * 8 * s - 2, top - row * 3 * s - 8 * s + Math.sin(mz.a + Math.PI) * 8 * s - 2, 4, 4, '#ffe9a0');
       col++;
     }
@@ -116,6 +123,7 @@ function zombie(z) {
   px(x - 1.7 * s, by - 9.5 * s, 3.5 * s, 3.5 * s, skin);
   px(x + .6 * s, by - 8.5 * s, 1 * s, 1 * s, z.t === 'giant' ? '#ff3020' : '#1a1a1a');
   px(x + 1.6 * s, by - 5.5 * s, 3.4 * s, 1.3 * s, skin); // arms reach for the wall
+  if (z.net > 0) { ctx.strokeStyle = 'rgba(220,200,150,.8)'; ctx.lineWidth = 1; for (let a = 0; a < 3; a++) { ctx.beginPath(); ctx.moveTo(x - 3 * s + a * 3 * s, by - 10 * s); ctx.lineTo(x - 3 * s + a * 3 * s, y); ctx.moveTo(x - 3.5 * s, by - 9 * s + a * 3.5 * s); ctx.lineTo(x + 3.5 * s, by - 9 * s + a * 3.5 * s); ctx.stroke(); } }
   if (z.t === 'armor') { px(x - 2 * s, by - 10.5 * s, 4 * s, 1.5 * s, '#9aa0a8'); px(x - 2.6 * s, by - 5.5 * s, 5.2 * s, 3 * s, '#8a9098'); }
   if (z.t === 'gas') { px(x - 4.5 * s, by - 6 * s, 2.4 * s, 4.5 * s, '#c03020'); px(x - 4 * s, by - 6.8 * s, 1.2 * s, 1 * s, '#888'); }
   if (z.t === 'kami') { px(x - 2.4 * s, by - 4.5 * s, 4.8 * s, 2 * s, '#6a5030'); if (Math.sin(performance.now() / 90) > 0) px(x - .5 * s, by - 4 * s, 1 * s, 1 * s, '#ff2020'); }
@@ -150,7 +158,7 @@ function drawFx(dt) {
       const g = ctx.createLinearGradient(ox, oy, ex, ey); g.addColorStop(0, 'rgba(255,240,150,.9)'); g.addColorStop(1, 'rgba(255,80,20,.1)');
       ctx.strokeStyle = g; ctx.lineWidth = 7;
     } else {
-      ctx.strokeStyle = t.kind === 'pierce' ? 'rgba(255,255,255,.85)' : t.kind === 'cmd' ? 'rgba(255,120,120,.9)' : t.kind === 'drone' ? 'rgba(150,220,255,.85)' : 'rgba(255,224,138,.8)';
+      ctx.strokeStyle = t.kind === 'pierce' ? 'rgba(255,255,255,.85)' : t.kind === 'chain' ? 'rgba(120,230,250,.9)' : t.kind === 'net' ? 'rgba(220,200,150,.7)' : t.kind === 'cmd' ? 'rgba(255,120,120,.9)' : t.kind === 'drone' ? 'rgba(150,220,255,.85)' : 'rgba(255,224,138,.8)';
       ctx.lineWidth = t.kind === 'pierce' ? 2 : 1.3;
     }
     ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ex, ey); ctx.stroke();
@@ -185,7 +193,7 @@ function drawFx(dt) {
       px(x, y, 26, 5, '#3a4a5a'); px(x + 10, y - 6, 6, 16, '#3a4a5a'); px(x + 22, y - 4, 4, 6, '#3a4a5a');
     } else if (f.bolt) {
       if (f.t > .3) { B.fx.splice(i, 1); continue; }
-      ctx.strokeStyle = `rgba(200,230,255,${1 - f.t * 3})`; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(x0, top - 20);
+      ctx.strokeStyle = f.spark ? `rgba(120,230,250,${1 - f.t * 3})` : `rgba(200,230,255,${1 - f.t * 3})`; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(x0, top - 20);
       for (const [x, y] of f.bolt) ctx.lineTo(sx(x) + (Math.random() - .5) * 8, sy(y) - 6);
       ctx.stroke();
     } else if (f.rock) {

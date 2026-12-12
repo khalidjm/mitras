@@ -29,6 +29,10 @@ const ICON_SVG = {
   cmd: '<path d="M12 2l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 15.3 6.8 18.1l1-5.8L3.5 8.2l5.9-.8z"/><path d="M5 20h14v2.5H5z"/>',
   wall: '<path d="M2 4h9v4H2zM13 4h9v4h-9zM2 10h4v4H2zM8 10h8v4H8zM18 10h4v4h-4zM2 16h9v4H2zM13 16h9v4h-9z"/>',
   chest: '<path d="M3 10a9 5 0 0 1 18 0v2H3z" opacity=".7"/><rect x="3" y="12" width="18" height="9" rx="1.5"/><rect x="10" y="10" width="4" height="5" rx="1" fill="#fff" opacity=".5"/>',
+  volt: '<rect x="9" y="14" width="6" height="8" rx="1"/><rect x="7" y="20" width="10" height="2.5" rx="1"/><circle cx="12" cy="9" r="4.5"/><path d="M3 4l3 2.5L4.5 8M21 4l-3 2.5L19.5 8M12 1v2" fill="none" stroke="currentColor" stroke-width="1.6"/>',
+  net: '<path d="M3 3h18l-2 18H5z" opacity=".25"/><path d="M3 3h18l-2 18H5zM9 3l-1 18M15 3l1 18M4 9h16M4.5 15h15" fill="none" stroke="currentColor" stroke-width="1.8"/>',
+  mortar: '<rect x="9" y="2" width="5" height="15" rx="1" transform="rotate(25 12 12)"/><path d="M5 20h14v2.5H5z"/><path d="M8 20l3-5h2l3 5z" opacity=".7"/>',
+  dushka: '<rect x="2" y="9" width="15" height="3.5" rx="1"/><rect x="2" y="13.5" width="13" height="2" rx="1" opacity=".7"/><rect x="16" y="7" width="6" height="8" rx="1.5"/><path d="M11 16h3l2 6h-2.5L12 18l-1.5 4H8z"/><circle cx="19" cy="5" r="1.6"/>',
   // general
   plus: '<path d="M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z"/>',
   lock: '<rect x="4" y="10" width="16" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3h-3V7a2 2 0 0 0-4 0v3z"/>',

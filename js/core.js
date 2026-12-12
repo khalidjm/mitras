@@ -6,16 +6,22 @@ const ROMAN = ['', '', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', '
 const CITY_BASE = [
   { n: 'بستان النخيل', sky: ['#22324f', '#e58a4c'], gr: '#4a3a24', deco: 'palm' },
   { n: 'الأهوار', sky: ['#173342', '#8fb9ad'], gr: '#2f4a35', deco: 'reed' },
+  { n: 'السوق القديم', sky: ['#2a1c2e', '#d0805a'], gr: '#4a3828', deco: 'market' },
   { n: 'محطة القطار', sky: ['#24202d', '#a86a55'], gr: '#3d3330', deco: 'rail' },
   { n: 'طريق الصحراء', sky: ['#35264a', '#eeaa55'], gr: '#8a6a3a', deco: 'dune' },
+  { n: 'الميناء', sky: ['#132232', '#4f8aa0'], gr: '#2a3236', deco: 'crane' },
   { n: 'القلعة', sky: ['#181e2e', '#79688c'], gr: '#3a3440', deco: 'tower' },
+  { n: 'حقول النفط', sky: ['#1c1410', '#c0502a'], gr: '#3a2a1e', deco: 'derrick' },
   { n: 'المطار', sky: ['#102036', '#5682b2'], gr: '#2e3540', deco: 'pylon' },
+  { n: 'الجبل', sky: ['#1a2236', '#9aaac0'], gr: '#3a4038', deco: 'peak' },
   { n: 'الجسر', sky: ['#161c2a', '#c26648'], gr: '#2c2a2e', deco: 'bridge' },
+  { n: 'المئذنة الملوية', sky: ['#231a14', '#d89a5a'], gr: '#6a5034', deco: 'spiral' },
   { n: 'محطة الكهرباء', sky: ['#11161e', '#677a48'], gr: '#26302a', deco: 'pylon' },
+  { n: 'الملعب', sky: ['#0e1420', '#3a5a80'], gr: '#2a4a2a', deco: 'stadium' },
   { n: 'الجامعة', sky: ['#1f172a', '#9c5878'], gr: '#352a35', deco: 'tower' },
   { n: 'الزقورة', sky: ['#271812', '#d4753a'], gr: '#5a3a22', deco: 'zig' },
 ];
-const LENS = [10, 20, 30, 30, 40, 40, 50, 50, 50, 50];
+const LENS = [10, 20, 30, 30, 40, 40, 50];
 const LIVES = 20, FIELD = 25, REACH = 1.2, OVER_GAP = .6, PILE_A = .7, WALL_MAX = 9;
 const cityLen = c => LENS[Math.min(c, LENS.length) - 1];
 function locate(L) {
@@ -58,6 +64,10 @@ const UT = {
   grenadier: { n: 'رامي قنابل', d: 'قنابل يدوية على اللي قرب السور', c: '#7fc06a', dps: 8, range: 8, min: 0, rate: .9, kind: 'splash', r: 1.4, cost: 6, snd: 'nade', perks: ['splash', 'pile', 'crit', 'power'] },
   rocket:    { n: 'صاروخي', d: 'صاروخ ثقيل، يضرب الطيور، ×3 على العمالقة', c: '#d0d4dc', dps: 9, range: 22, min: 2, rate: .3, kind: 'splash', r: 2.2, air: 1, giantX: 3, cost: 7, snd: 'rocket', perks: ['giant', 'splash', 'power', 'crit'] },
   shotgun:   { n: 'بندقية صيد', d: 'رشّة قريبة تصيب 4 مرة وحدة', c: '#c9925a', dps: 9, range: 6, min: 0, rate: 1.6, kind: 'cone', targets: 4, cost: 6, snd: 'shotgun', perks: ['crit', 'pile', 'range', 'air'] },
+  volt:      { n: 'كهربائي', d: 'شرارة تقفز بين 4 زومبي قريبين من بعض', c: '#7ad8e8', dps: 9, range: 12, min: 0, rate: 1.1, kind: 'chain', jumps: 4, air: 1, cost: 7, snd: 'volt', perks: ['splash', 'crit', 'power', 'range'] },
+  net:       { n: 'رامي شباك', d: 'شبكة تلزم الزومبي الماشين وتبطّئهم 50% لـ 3 ثواني', c: '#c8b080', dps: 5, range: 13, min: 0, rate: .8, kind: 'net', r: 1.4, cost: 6, snd: 'net', perks: ['splash', 'range', 'cash', 'power'] },
+  mortar:    { n: 'هاون', d: 'قذائف لأبعد الساحة على مساحة واسعة، ما يضرب القريب', c: '#8fa070', dps: 8, range: 26, min: 7, rate: .25, kind: 'splash', r: 2.8, cost: 7, snd: 'mortar', perks: ['splash', 'giant', 'power', 'crit'] },
+  dushka:    { n: 'دوشكا', d: 'رشّاش ثقيل يصيد الطيور أول، ضرر ×3 عليها', c: '#b0b8a0', dps: 12, range: 15, min: 0, rate: 4, kind: 'near', airX: 3, air: 1, cost: 7, snd: 'dushka', perks: ['crit', 'range', 'power', 'giant'] },
 };
 const TYPES = Object.keys(UT);
 const PERKS = {
@@ -513,8 +523,8 @@ function nextWave(B, S) {
   lead(B);
 }
 // the first few start near the wall so a level or wave gets going within seconds, not after a long walk in
-function lead(B) {
-  for (let k = 0; k < 3; k++) { spawnZ(B, pickType(B.info)).x = 3 + k * 1.5 + Math.random(); B.spawned++; }
+function lead(B) { // already walking in at the screen edge, so the fight starts at once
+  for (let k = 0; k < 3; k++) { spawnZ(B, 'walk').x = 16 + k * .9 + Math.random() * .5; B.spawned++; }
 }
 function pickEndless(S, B, id) {
   if (B.phase !== 'pick') return;
@@ -587,6 +597,7 @@ function dmgTo(S, B, k, z, d) {
     if (z.t === 'giant') m *= (ut.giantX || 1) * (has(s, 'giant') ? 2.5 : 1);
     if (z.st === 1 && !isAir(z)) m *= (ut.pileX || 1) * (has(s, 'pile') ? 2 : 1);
     if (isAir(z) && has(s, 'air')) m *= 2;
+    if (isAir(z)) m *= ut.airX || 1;
     if (has(s, 'crit') && Math.random() < .15) m *= 4;
   }
   const cc = critChance(S, B);
@@ -627,7 +638,9 @@ function fire(S, B, k, dmg) {
   let t = (ut.kind === 'tip' || ut.kind === 'pierce' || ut.kind === 'splash') ? nearFocus(B, list) : null;
   if (!t && ut.kind === 'tip' && Math.random() < .7) for (const z of list) if (z.st === 1 && !isAir(z) && (!t || z.a > t.a)) t = z;
   if (!t && ut.kind === 'tip') t = list.find(isAir) || null;
-  if (!t && (ut.kind === 'near' || ut.kind === 'cone')) t = nearest(B, list);
+  if (!t && ut.airX) t = list.find(isAir) || null;
+  if (!t && ut.kind === 'net') t = nearest(B, list.filter(z => z.st === 0 && !(z.net > 0))) || nearest(B, list);
+  if (!t && (ut.kind === 'near' || ut.kind === 'cone' || ut.kind === 'chain')) t = nearest(B, list);
   if (!t) for (let n = 0; n < 3; n++) { const z = list[Math.floor(Math.random() * list.length)]; if (!t || zx(B, z) < zx(B, t)) t = z; }
   const tx = zx(B, t), ty = zy(B, t);
   if (ut.kind === 'splash') {
@@ -640,6 +653,18 @@ function fire(S, B, k, dmg) {
   } else if (ut.kind === 'cone') {
     const near = list.slice().sort((a, b) => zx(B, a) - zx(B, b)).slice(0, Math.round(ut.targets * sp));
     for (const z of near) hit(S, B, z, dmgTo(S, B, k, z, dmg * .55), k, ut.snd === 'cone');
+  } else if (ut.kind === 'chain') {
+    const pts = []; let cur = t, d = dmg;
+    for (let n = Math.round(ut.jumps * sp); cur && n > 0; n--) {
+      cur.zap = 1; pts.push([zx(B, cur), zy(B, cur)]); hit(S, B, cur, dmgTo(S, B, k, cur, d), k); d *= .8;
+      let nx = null, best = 3.5;
+      for (const z of B.Z) { if (z.dead || z.zap) continue; const g = Math.hypot(zx(B, z) - zx(B, cur), zy(B, z) - zy(B, cur)); if (g < best) { best = g; nx = z; } }
+      cur = nx;
+    }
+    for (const z of B.Z) z.zap = 0;
+    B.fx.push({ bolt: pts, t: 0, spark: 1 });
+  } else if (ut.kind === 'net') {
+    for (const z of B.Z) if (!z.dead && !isAir(z) && Math.hypot(zx(B, z) - tx, zy(B, z) - ty) <= ut.r * sp) { if (z.st === 0) z.net = 3; hit(S, B, z, dmgTo(S, B, k, z, dmg), k); }
   } else hit(S, B, t, dmgTo(S, B, k, t, dmg), k);
   if (B.tr.length < 80) B.tr.push({ k, x: tx, y: ty, t: 0, kind: ut.kind, snd: ut.snd });
   sfx('shot', ut.snd);
@@ -733,6 +758,7 @@ function step(S, B, dt) {
     if (z.boss) { if (z.x > 5) z.x -= z.spd * walkM * dt; z.ph += dt * 2; continue; }
     if (z.st === 0) {
       let m = walkM;
+      if (z.net > 0) { z.net -= dt; m *= .5; }
       if (!zt.scream) for (const x of screams) if (Math.abs(x - z.x) < 3) { m *= 1.5; break; }
       z.x -= z.spd * m * dt; z.ph += dt * z.spd * 3;
       if (zt.air) { if (z.x <= .2) { z.dead = true; B.lives--; B.perfect = false; B.ev.push('over'); B.killed++; } continue; }
