@@ -19,6 +19,7 @@ html,body{margin:0;height:var(--appH,100%);background:var(--bg);color:var(--ink)
 button{font-family:inherit}
 #app{display:flex;flex-direction:column;height:100%;max-width:560px;margin:0 auto;padding-top:env(safe-area-inset-top)}
 #top{display:flex;align-items:center;gap:6px;padding:6px 8px;background:#0d0b09}
+@media (display-mode:standalone){#top{padding-top:30px}} /* iOS 26 fades web-app content just below the status bar */
 #top .city{flex:1;font:700 15px/1.1 "Reem Kufi",Tajawal,sans-serif;white-space:nowrap;overflow:hidden}
 #top .city small{display:block;font:400 11px Tajawal;color:var(--dim);overflow:hidden;text-overflow:ellipsis}
 .pill{background:var(--card);border-radius:20px;padding:3px 8px;font-weight:800;white-space:nowrap;font-size:13px}
