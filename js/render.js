@@ -101,6 +101,16 @@ function drawArmy() {
   if (S.cmd) { const mz = muzzle[-2]; soldier(x0 + col * 6.5 * s + 4 * s, top, s * 1.25, '#5a6a4a', mz && mz.t < .12 ? mz.a : -.15, 8, false, true); }
 }
 
+const onWall = z => !z.dead && z.st === 1 && (z.wh || 0) > B.h * z.a + .05; // climbing the bare stones above the pile
+function climber(z, now) { // drawn over the wall so it is never hidden: glow, height bar, warning mark
+  const s = Math.max(1, Z / 9) * ZT[z.t].sz, x = sx(zx(B, z)), y = sy(zy(B, z)), p = .5 + .5 * Math.sin(now / 130);
+  const bx = sx(0) + 6 + 8 * s, top = sy(B.H), base = sy(B.h), hy = sy(z.wh);
+  px(bx, top, 5, base - top, 'rgba(0,0,0,.5)'); px(bx, hy, 5, base - hy, '#ff3a2a'); px(bx - 2, hy - 1, 9, 3, '#ffd0c0');
+  ctx.fillStyle = `rgba(255,50,30,${.25 + .25 * p})`; ctx.beginPath(); ctx.arc(x, y - 7 * s, 9 * s, 0, 7); ctx.fill();
+  zombie(z);
+  ctx.fillStyle = '#ff3a2a'; ctx.font = `900 ${Math.round(16 + 5 * s)}px Tajawal`; ctx.textAlign = 'center';
+  ctx.strokeStyle = '#000'; ctx.lineWidth = 3; ctx.strokeText('!', x - 6 * s, y - 13 * s - 3 * p); ctx.fillText('!', x - 6 * s, y - 13 * s - 3 * p); ctx.textAlign = 'start';
+}
 function zombie(z) {
   const zt = ZT[z.t], s = Math.max(1, Z / 9) * zt.sz;
   const x = sx(zx(B, z)), y = sy(zy(B, z)) + (z.st === 1 ? 2 * s * Math.sin(z.ph + z.j * 6) : 0);
@@ -122,7 +132,8 @@ function zombie(z) {
   px(x - 2.4 * s, by - 6 * s, 1 * s, 6 * s, 'rgba(0,0,0,.25)');
   px(x - 1.7 * s, by - 9.5 * s, 3.5 * s, 3.5 * s, skin);
   px(x + .6 * s, by - 8.5 * s, 1 * s, 1 * s, z.t === 'giant' ? '#ff3020' : '#1a1a1a');
-  px(x + 1.6 * s, by - 5.5 * s, 3.4 * s, 1.3 * s, skin); // arms reach for the wall
+  if (onWall(z)) { const r = Math.sin(z.ph * 3) * 1.5 * s; px(x + 1.4 * s, by - 11 * s + r, 1.3 * s, 5 * s, skin); px(x - .2 * s, by - 10.5 * s - r, 1.3 * s, 4.5 * s, skin); } // hands up, gripping the stones
+  else px(x + 1.6 * s, by - 5.5 * s, 3.4 * s, 1.3 * s, skin); // arms reach for the wall
   if (z.net > 0) { ctx.strokeStyle = 'rgba(220,200,150,.8)'; ctx.lineWidth = 1; for (let a = 0; a < 3; a++) { ctx.beginPath(); ctx.moveTo(x - 3 * s + a * 3 * s, by - 10 * s); ctx.lineTo(x - 3 * s + a * 3 * s, y); ctx.moveTo(x - 3.5 * s, by - 9 * s + a * 3.5 * s); ctx.lineTo(x + 3.5 * s, by - 9 * s + a * 3.5 * s); ctx.stroke(); } }
   if (z.t === 'armor') { px(x - 2 * s, by - 10.5 * s, 4 * s, 1.5 * s, '#9aa0a8'); px(x - 2.6 * s, by - 5.5 * s, 5.2 * s, 3 * s, '#8a9098'); }
   if (z.t === 'gas') { px(x - 4.5 * s, by - 6 * s, 2.4 * s, 4.5 * s, '#c03020'); px(x - 4 * s, by - 6.8 * s, 1.2 * s, 1 * s, '#888'); }
@@ -251,6 +262,7 @@ function render(dt) {
   for (const z of zs) zombie(z);
   drawSkillsLayer(now);
   drawWall();
+  for (const z of zs) if (onWall(z)) climber(z, now);
   drawArmy();
   drawFx(dt);
   if (B.h >= B.H - REACH - 1 && B.phase === 'play') { ctx.fillStyle = `rgba(255,40,30,${.12 + .1 * Math.sin(now / 120)})`; ctx.fillRect(0, 0, W, Hc); }
