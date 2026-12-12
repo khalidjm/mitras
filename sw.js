@@ -1,5 +1,5 @@
 // Offline cache. Bump VERSION whenever any file changes.
-const VERSION = 'mitras-v6';
+const VERSION = 'mitras-v7';
 const FILES = ['./', './index.html', './js/core.js', './js/audio.js', './js/render.js', './js/ui.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
@@ -35,7 +35,7 @@ self.addEventListener('fetch', e => {
   // The page itself: try the network first so updates arrive, fall back to the cache offline.
   if (req.mode === 'navigate') {
     e.respondWith(
-      fetch(req).then(r => { const copy = r.clone(); caches.open(VERSION).then(c => c.put('./index.html', copy)); return r; })
+      fetch(req.url, { cache: 'no-cache' }).then(r => { const copy = r.clone(); caches.open(VERSION).then(c => c.put('./index.html', copy)); return r; })
         .catch(() => caches.match('./index.html').then(r => r || caches.match('./')))
     );
     return;
