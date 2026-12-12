@@ -43,7 +43,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 .sk.empty{background:#0006;border:2px dashed #fff5;font-size:22px}
 .sk.auto{width:40px;height:40px;align-self:center;background:#333}.sk.auto.on{background:var(--green);color:#0d1a0c}
 #panel{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:8px 8px 10px;-webkit-overflow-scrolling:touch}
-#tabs{display:flex;background:#0d0b09;padding:4px 2px calc(4px + env(safe-area-inset-bottom))}
+#tabs{display:flex;background:#0d0b09;padding:4px 2px calc(4px + max(env(safe-area-inset-bottom), var(--cut, 0px)))}
 .tab{flex:1;border:0;background:none;color:var(--dim);font:700 10px Tajawal;padding:4px 0;position:relative;border-radius:8px}
 .tab i{display:block;font-style:normal;font-size:18px;line-height:1.1}
 .tab.on{color:var(--gold);background:var(--card)} .tab.lock{opacity:.45}

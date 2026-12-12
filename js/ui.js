@@ -411,6 +411,8 @@ function loop(now) {
 function fitScreen() {
   const h = navigator.standalone && innerWidth < innerHeight ? Math.max(innerHeight, screen.height) : innerHeight;
   document.documentElement.style.setProperty("--appH", h + "px");
+  // iOS ignores touches near and below the bottom of its short viewport: keep the tabs above it
+  document.documentElement.style.setProperty("--cut", (h > innerHeight ? h - innerHeight + 24 : 0) + "px");
   resize();
 }
 addEventListener("resize", fitScreen);
