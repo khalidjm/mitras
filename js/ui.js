@@ -105,10 +105,10 @@ function armyTab() {
     }
     const ut = UT[s.t], c = unitCost(S, k), st = stars(s.l), cl = (S.cards[s.t] && S.cards[s.t].lv) || 0;
     const perks = s.perks.map(p => `<span class="tag">${PERKS[p].n}</span>`).join('');
-    h += `<div class="row">${ic(ut.n[0], ut.c)}<div class="mid"><b>${ut.n}</b><span class="lv">Lv.${s.l}</span> <span class="stars">${'★'.repeat(Math.min(st, 6))}${st > 6 ? '+' + (st - 6) : ''}</span>${cl ? `<span class="lv">بطاقة ${cl}</span>` : ''}<small>${fmt(unitDps(S, k))} ضرر/ث · ${men(s.l)} ${men(s.l) > 1 ? 'جنود' : 'جندي'}${B.stun[k] > 0 ? ' · <span style="color:#ffe060">معطّل!</span>' : ''}</small>${perks ? `<div>${perks}</div>` : ''}<div class="bar"><i style="width:${(s.l % 25) / 25 * 100}%"></i></div></div>${btn('u:' + k, fmt(c), 'ترقية', S.cash >= c, 'hold')}</div>`;
+    h += `<div class="row">${ic(icon(s.t, ut.n[0]), ut.c)}<div class="mid"><b>${ut.n}</b><span class="lv">Lv.${s.l}</span> <span class="stars">${'★'.repeat(Math.min(st, 6))}${st > 6 ? '+' + (st - 6) : ''}</span>${cl ? `<span class="lv">بطاقة ${cl}</span>` : ''}<small>${fmt(unitDps(S, k))} ضرر/ث · ${men(s.l)} ${men(s.l) > 1 ? 'جنود' : 'جندي'}${B.stun[k] > 0 ? ' · <span style="color:#ffe060">معطّل!</span>' : ''}</small>${perks ? `<div>${perks}</div>` : ''}<div class="bar"><i style="width:${(s.l % 25) / 25 * 100}%"></i></div></div>${btn('u:' + k, fmt(c), 'ترقية', S.cash >= c, 'hold')}</div>`;
   }
   const max = S.wall >= WALL_MAX, wc = max ? 0 : wallCost(S);
-  h += `<div class="row">${ic('▦', '#86725a')}<div class="mid"><b>السور</b><span class="lv">Lv.${S.wall + 1}</span><small>${wallH(S.wall)} م${max ? ' · أعلى ارتفاع' : ' · الجاي ' + wallH(S.wall + 1) + ' م'}${B.wallDmg ? ` · <span style="color:#ff7a66">مكسور ${B.wallDmg} م</span>` : ''}</small><div class="bar"><i style="width:${S.wall / WALL_MAX * 100}%"></i></div></div>${max ? '<button class="buy max">MAX</button>' : btn('w', fmt(wc), 'تعلية', S.cash >= wc, 'hold')}</div>`;
+  h += `<div class="row">${ic(icon('wall', '▦'), '#86725a')}<div class="mid"><b>السور</b><span class="lv">Lv.${S.wall + 1}</span><small>${wallH(S.wall)} م${max ? ' · أعلى ارتفاع' : ' · الجاي ' + wallH(S.wall + 1) + ' م'}${B.wallDmg ? ` · <span style="color:#ff7a66">مكسور ${B.wallDmg} م</span>` : ''}</small><div class="bar"><i style="width:${S.wall / WALL_MAX * 100}%"></i></div></div>${max ? '<button class="buy max">MAX</button>' : btn('w', fmt(wc), 'تعلية', S.cash >= wc, 'hold')}</div>`;
   const nx = Object.entries(UNLOCK).filter(([, l]) => l > S.best).sort((a, b) => a[1] - b[1])[0];
   const NAMES = { skills: 'القابليات', chests: 'الصناديق', tasks: 'المهام اليومية', perks: 'مهارات الجنود', auto: 'القابليات التلقائية', prestige: 'النفير', commander: 'القائد', events: 'الأحداث', weapons: 'أسلحة السور', sk2: 'مكان قابلية ثاني', sk3: 'مكان قابلية ثالث' };
   if (nx) h += `<p class="hint">الجاي: <b>${NAMES[nx[0]]}</b> تنفتح بالمرحلة ${nx[1]}</p>`;
@@ -119,7 +119,7 @@ function skillsTab() {
   let h = `<div class="sec">الأماكن المجهّزة (${skSlots(S)} من 3)</div><div class="eq">`;
   for (let i = 0; i < 3; i++) {
     const id = S.skEq[i], open = i < skSlots(S);
-    h += `<div class="eqs">${open ? (id ? ic(SK[id].n[0], SK[id].c) + `<small>${SK[id].n}</small>` : ic('+', '#3a332b') + '<small>فارغ</small>') : ic('🔒', '#2a241e') + `<small>المرحلة ${i === 1 ? UNLOCK.sk2 : UNLOCK.sk3}</small>`}</div>`;
+    h += `<div class="eqs">${open ? (id ? ic(icon(id, SK[id].n[0]), SK[id].c) + `<small>${SK[id].n}</small>` : ic('+', '#3a332b') + '<small>فارغ</small>') : ic('🔒', '#2a241e') + `<small>المرحلة ${i === 1 ? UNLOCK.sk2 : UNLOCK.sk3}</small>`}</div>`;
   }
   h += `</div>`;
   if (unlocked(S, 'auto')) h += `<div class="row">${ic('A', S.auto ? '#5fbf5a' : '#3a332b')}<div class="mid"><b>القابليات التلقائية</b><small>ترمي القابليات وحدها بالوقت المناسب</small></div>${btn('auto', S.auto ? 'شغّال' : 'طافي', '', true, S.auto ? '' : 'alt')}</div>`;
@@ -130,7 +130,7 @@ function skillsTab() {
     const need = skNeed(k.lv), eqd = S.skEq.indexOf(id);
     let bs = '';
     for (let i = 0; i < skSlots(S); i++) bs += `<button class="mini${eqd === i ? ' on' : ''}" data-act="eq:${i}:${id}">${i + 1}</button>`;
-    h += `<div class="row">${ic(sk.n[0], sk.c)}<div class="mid"><b>${sk.n}</b><span class="lv">Lv.${k.lv}</span><small>${sk.d} · كل ${Math.round(skCd(S, null, id))} ثانية · قوة ×${skLvM(k.lv).toFixed(2)}</small>${k.lv < SK_MAX ? `<div class="bar"><i style="width:${k.n / need * 100}%"></i></div><small>${k.n}/${need} بطاقة للمستوى الجاي</small>` : '<small>أعلى مستوى</small>'}</div><div class="minis">${bs}</div></div>`;
+    h += `<div class="row">${ic(icon(id, sk.n[0]), sk.c)}<div class="mid"><b>${sk.n}</b><span class="lv">Lv.${k.lv}</span><small>${sk.d} · كل ${Math.round(skCd(S, null, id))} ثانية · قوة ×${skLvM(k.lv).toFixed(2)}</small>${k.lv < SK_MAX ? `<div class="bar"><i style="width:${k.n / need * 100}%"></i></div><small>${k.n}/${need} بطاقة للمستوى الجاي</small>` : '<small>أعلى مستوى</small>'}</div><div class="minis">${bs}</div></div>`;
   }
   return h;
 }
@@ -141,24 +141,24 @@ function chestsTab() {
   for (const t of ['unit', 'skill', 'wall']) {
     const ch = CHEST[t], open = unlocked(S, ch.need);
     if (!open) { h += `<div class="row dim">${ic('🔒', '#2a241e')}<div class="mid"><b>${ch.n}</b><small>ينفتح بالمرحلة ${UNLOCK[ch.need]}</small></div></div>`; continue; }
-    h += `<div class="row">${ic('▣', ch.c)}<div class="mid"><b>${ch.n}</b>${S.chests[t] ? `<span class="lv">عندك ${S.chests[t]}</span>` : ''}<small>${ch.d}</small></div>${S.chests[t] ? btn(`chest:${t}:stock`, 'افتح', 'مجاني', true) : btn(`chest:${t}:gems`, ch.cost + ' ◆', 'شراء', S.gems >= ch.cost)}</div>`;
+    h += `<div class="row">${ic(icon('chest', '▣'), ch.c)}<div class="mid"><b>${ch.n}</b>${S.chests[t] ? `<span class="lv">عندك ${S.chests[t]}</span>` : ''}<small>${ch.d}</small></div>${S.chests[t] ? btn(`chest:${t}:stock`, 'افتح', 'مجاني', true) : btn(`chest:${t}:gems`, ch.cost + ' ◆', 'شراء', S.gems >= ch.cost)}</div>`;
   }
   h += `<div class="sec">بطاقات الجنود</div><div class="grid">`;
   for (const t of TYPES) {
     const c = S.cards[t] || { lv: 0, n: 0 };
-    h += `<div class="card">${ic(UT[t].n[0], UT[t].c)}<b>${UT[t].n}</b><small>Lv.${c.lv} · +${c.lv * 10}%</small><div class="bar"><i style="width:${c.n / cardNeed(c.lv) * 100}%"></i></div><small>${c.n}/${cardNeed(c.lv)}</small></div>`;
+    h += `<div class="card">${ic(icon(t, UT[t].n[0]), UT[t].c)}<b>${UT[t].n}</b><small>Lv.${c.lv} · +${c.lv * 10}%</small><div class="bar"><i style="width:${c.n / cardNeed(c.lv) * 100}%"></i></div><small>${c.n}/${cardNeed(c.lv)}</small></div>`;
   }
   return h + '</div>';
 }
 function fortTab() {
   let h = `<div class="sec">القائد</div>`;
   const cc = cmdCost(S);
-  h += `<div class="row">${ic('ق', '#b02020')}<div class="mid"><b>القائد</b><span class="lv">Lv.${S.cmd}</span><small>يرمي بـ ${Math.round(cmdShare(S) * 100)}% من قوة الجيش (${fmt(armyDps(S) * cmdShare(S))} ضرر/ث). اضغط على الساحة حتى يرمي هناك.</small></div>${S.cmd >= CMD_MAX ? '<button class="buy max">MAX</button>' : btn('cmd', cc + ' ◆', 'ترقية', S.gems >= cc)}</div>`;
+  h += `<div class="row">${ic(icon('cmd', 'ق'), '#b02020')}<div class="mid"><b>القائد</b><span class="lv">Lv.${S.cmd}</span><small>يرمي بـ ${Math.round(cmdShare(S) * 100)}% من قوة الجيش (${fmt(armyDps(S) * cmdShare(S))} ضرر/ث). اضغط على الساحة حتى يرمي هناك.</small></div>${S.cmd >= CMD_MAX ? '<button class="buy max">MAX</button>' : btn('cmd', cc + ' ◆', 'ترقية', S.gems >= cc)}</div>`;
   h += `<div class="sec">أسلحة السور</div>`;
   if (!unlocked(S, 'weapons')) return h + `<p class="hint">تنفتح بالمرحلة ${UNLOCK.weapons}</p>`;
   for (const id of WWIDS) {
     const w = S.ww[id] || { lv: 0, n: 0 }, d = WW[id];
-    h += `<div class="row${w.lv ? '' : ' dim'}">${ic(d.n[0], d.c)}<div class="mid"><b>${d.n}</b><span class="lv">Lv.${w.lv}</span><small>${d.d}</small>${w.lv < WW_MAX ? `<div class="bar"><i style="width:${w.n / wwNeed(w.lv) * 100}%"></i></div><small>${w.n}/${wwNeed(w.lv)} قطعة</small>` : '<small>أعلى مستوى</small>'}</div></div>`;
+    h += `<div class="row${w.lv ? '' : ' dim'}">${ic(icon(id, d.n[0]), d.c)}<div class="mid"><b>${d.n}</b><span class="lv">Lv.${w.lv}</span><small>${d.d}</small>${w.lv < WW_MAX ? `<div class="bar"><i style="width:${w.n / wwNeed(w.lv) * 100}%"></i></div><small>${w.n}/${wwNeed(w.lv)} قطعة</small>` : '<small>أعلى مستوى</small>'}</div></div>`;
   }
   return h + `<p class="hint">القطع تطلع من صندوق التحصين</p>`;
 }
@@ -285,7 +285,7 @@ function closeOv() {
 const pickCard = (icon, bg, name, desc, data) => `<div class="pick">${ic(icon, bg)}<b>${name}</b><small>${desc}</small><button ${data}>اختار</button></div>`;
 function showOffer() {
   const o = S.offer; if (!o) return;
-  const c = t => pickCard(UT[t].n[0], UT[t].c, UT[t].n, UT[t].d, `data-pick="${t}"`);
+  const c = t => pickCard(icon(t, UT[t].n[0]), UT[t].c, UT[t].n, UT[t].d, `data-pick="${t}"`);
   overlay(`<h2>وحدة جديدة</h2><p>اختار وحدة للمكان ${o.k + 1}</p><div class="picks">${c(o.a)}${o.b ? c(o.b) : ''}</div>`);
 }
 function showPerk() {
@@ -295,9 +295,9 @@ function showPerk() {
 }
 function showChest(type, r) {
   const items = r.map(x => {
-    if (x.kind === 'unit') return `<div class="got">${ic(UT[x.id].n[0], UT[x.id].c)}<small>${UT[x.id].n}${x.up ? '<br><b>مستوى!</b>' : ''}</small></div>`;
-    if (x.kind === 'skill') return `<div class="got">${ic(SK[x.id].n[0], SK[x.id].c)}<small>${SK[x.id].n}${x.isNew ? '<br><b>جديدة!</b>' : x.up ? '<br><b>مستوى!</b>' : ''}</small></div>`;
-    return `<div class="got">${ic(WW[x.id].n[0], WW[x.id].c)}<small>${WW[x.id].n}${x.up ? '<br><b>مستوى!</b>' : ''}</small></div>`;
+    if (x.kind === 'unit') return `<div class="got">${ic(icon(x.id, UT[x.id].n[0]), UT[x.id].c)}<small>${UT[x.id].n}${x.up ? '<br><b>مستوى!</b>' : ''}</small></div>`;
+    if (x.kind === 'skill') return `<div class="got">${ic(icon(x.id, SK[x.id].n[0]), SK[x.id].c)}<small>${SK[x.id].n}${x.isNew ? '<br><b>جديدة!</b>' : x.up ? '<br><b>مستوى!</b>' : ''}</small></div>`;
+    return `<div class="got">${ic(icon(x.id, WW[x.id].n[0]), WW[x.id].c)}<small>${WW[x.id].n}${x.up ? '<br><b>مستوى!</b>' : ''}</small></div>`;
   }).join('');
   overlay(`<h2 class="win">${CHEST[type].n}</h2><div class="gots">${items}</div><button data-close="1">تمام</button>`);
 }
