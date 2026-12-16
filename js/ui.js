@@ -352,11 +352,13 @@ ov.addEventListener('click', e => {
 // ---------------- backup file: survives deleting the app ----------------
 // In a popup because iOS only opens the share sheet and file picker from a real click, not the panel's pointerdown.
 function showBackup() {
-  overlay(`<h2>حفظ التقدم</h2><p>خزّن ملف بيه كل تقدمك بتطبيق «الملفات» أو iCloud. من تمسح اللعبة وترجع تنزّلها، ارجع لهنا واختار الملف.</p><button data-do="export">خزّن نسخة</button><button class="alt" data-do="import">رجّع من نسخة</button><button class="alt" data-close="1">إغلاق</button><input type="file" id="saveFile" hidden>`);
+  overlay(`<h2>حفظ التقدم</h2><p>خزّن ملف بيه كل تقدمك بتطبيق «الملفات» أو iCloud. من تمسح اللعبة وترجع تنزّلها، ارجع لهنا واختار الملف.</p>${navigator.standalone === false ? '<p style="color:var(--gold)">انت هسه بالمتصفح. اللعبة من أيقونة الشاشة الرئيسية إلها تقدم ثاني، فرجّع النسخة بالمكان اللي تلعب بيه.</p>' : ''}<button data-do="export">خزّن نسخة</button><button class="alt" data-do="import">رجّع من نسخة</button><button class="alt" data-close="1">إغلاق</button><input type="file" id="saveFile" hidden>`);
 }
 async function exportSave() {
   save();
-  const file = new File([JSON.stringify(S)], `mitras-level-${S.level}.txt`, { type: 'text/plain' });
+  const l = locate(S.level), d = new Date(), p = n => String(n).padStart(2, '0');
+  const when = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`;
+  const file = new File([JSON.stringify(S)], `mitras-${when}-city${l.c}-level${l.i}.txt`, { type: 'text/plain' });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
     try { await navigator.share({ files: [file] }); } catch (e) { if (e.name !== 'AbortError') alert('ما كدرت أخزّن النسخة، جرّب مرة ثانية.'); }
     return;
@@ -369,7 +371,7 @@ ov.addEventListener('change', async e => {
   const N = parseSave(await file.text()), at = s => { const l = locate(s.level); return `المدينة ${l.c} المرحلة ${l.i}`; };
   e.target.value = ''; // so the same file can be picked again
   if (!N) { alert('هذا مو ملف حفظ مال المتراس. تقدمك ما تغيّر.'); return; }
-  if (!confirm(`النسخة: ${at(N)}\nتقدمك الحالي: ${at(S)}\nتستبدل الحالي بالنسخة؟`)) return;
+  if (!confirm(`النسخة: ${at(N)}${N.lastT ? ` (انحفظت ${new Date(N.lastT).toLocaleString('ar-IQ-u-nu-latn', { day: 'numeric', month: 'numeric', hour: 'numeric', minute: '2-digit' })})` : ''}\nتقدمك الحالي: ${at(S)}\n${N.level < S.level ? 'انتبه: مرحلة النسخة أقل من مرحلتك الحالية!\n' : ''}تستبدل الحالي بالنسخة؟`)) return;
   S = N; save(); location.reload();
 });
 
