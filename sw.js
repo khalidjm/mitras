@@ -1,8 +1,7 @@
 // Offline cache. Whenever any file changes, bump V here and every ?v= in index.html to the same number:
 // the new page then never runs with scripts from the old cache.
-const V = 34, VERSION = 'mitras-v' + V;
+const V = 35, VERSION = 'mitras-v' + V;
 const FILES = ['./', './index.html', ...['core', 'icons', 'audio', 'render', 'ui'].map(f => `./js/${f}.js?v=${V}`), './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
-const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
@@ -20,16 +19,6 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-
-  // Google Fonts: serve from cache, refresh in the background when online.
-  if (FONT_HOSTS.includes(url.hostname)) {
-    e.respondWith(caches.open(VERSION).then(async c => {
-      const hit = await c.match(req);
-      const net = fetch(req).then(r => { if (r.ok || r.type === 'opaque') c.put(req, r.clone()); return r; }).catch(() => hit);
-      return hit || net;
-    }));
-    return;
-  }
 
   if (url.origin !== self.location.origin) return;
 

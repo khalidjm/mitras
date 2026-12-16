@@ -23,7 +23,7 @@ function hud() {
   $('#quit').hidden = B.mode === 'camp' || B.phase === 'done';
   if (B.mode === 'camp') {
     $('#cityN').textContent = cityInfo(i.c).name;
-    $('#lvN').textContent = `المدينة ${i.c} · المرحلة ${i.i} من ${i.len}${i.cityBoss ? ' · زعيم المدينة' : i.boss ? ' · زعيم' : ''}`;
+    $('#lvN').textContent = i.boss || i.cityBoss ? `${i.c}-${i.i} · ${i.cityBoss ? 'زعيم المدينة' : 'زعيم'}` : `المرحلة ${i.c}-${i.i} من ${i.len}`;
     $('#prog i').style.width = (B.killed / i.N * 100).toFixed(1) + '%';
   } else if (B.mode === 'endless') {
     $('#cityN').textContent = EVENTS.endless.n;
@@ -32,7 +32,7 @@ function hud() {
   } else {
     const M = S.ev.mega, left = Math.max(0, M.hp - B.megaDmg);
     $('#cityN').textContent = EVENTS.mega.n + (M.n ? ' ' + (M.n + 1) : '');
-    $('#lvN').textContent = `باقي ${Math.max(0, 60 - B.t).toFixed(0)} ثانية · ضربت ${(B.megaDmg / M.max * 100).toFixed(1)}%`;
+    $('#lvN').textContent = `${Math.max(0, 60 - B.t).toFixed(0)} ث · ضرر ${(B.megaDmg / M.max * 100).toFixed(1)}%`;
     $('#prog i').style.width = (left / M.max * 100).toFixed(1) + '%';
   }
   $('#lives').innerHTML = icon('heart', '♥') + ' ' + B.lives;
@@ -151,7 +151,7 @@ function chestsTab() {
   for (const t of ['unit', 'skill', 'wall']) {
     const ch = CHEST[t], open = unlocked(S, ch.need);
     if (!open) { h += `<div class="row dim">${ic(icon('lock', '🔒'), '#2a241e')}<div class="mid"><b>${ch.n}</b><small>ينفتح بالمرحلة ${UNLOCK[ch.need]}</small></div></div>`; continue; }
-    h += `<div class="row">${ic(icon('chest', '▣'), ch.c)}<div class="mid"><b>${ch.n}</b>${S.chests[t] ? `<span class="lv">عندك ${S.chests[t]}</span>` : ''}<small>${ch.d}</small></div>${S.chests[t] ? btn(`chest:${t}:stock`, 'افتح', 'مجاني', true) : btn(`chest:${t}:gems`, ch.cost + ' ◆', 'شراء', S.gems >= ch.cost)}</div>`;
+    h += `<div class="row">${ic(icon('chest', '▣'), ch.c)}<div class="mid"><b>${ch.n}</b> ${S.chests[t] ? `<span class="lv">عندك ${S.chests[t]}</span>` : ''}<small>${ch.d}</small></div>${S.chests[t] ? btn(`chest:${t}:stock`, 'افتح', 'مجاني', true) : btn(`chest:${t}:gems`, ch.cost + ' ◆', 'شراء', S.gems >= ch.cost)}</div>`;
   }
   h += `<div class="sec">بطاقات الجنود</div><div class="grid">`;
   for (const t of TYPES) {
@@ -482,6 +482,7 @@ const t0 = Date.now(), off = offlineGain(S, t0);
 ensureDay(S, t0); ensureWeek(S, t0);
 if (unlocked(S, 'events')) facTick(S, t0);
 startLevel();
+resize(); // again: the text above the wall has its full height only now
 if (off && off.cash > 0) { S.cash += off.cash; overlay(`<h2 class="win">رجعت!</h2><p>جنودك ظلّوا يحرسون ${hms(off.use)}</p><div class="big">+${fmt(off.cash)} ●</div><button data-close="1">تمام</button>`); }
 if (S.login.pending) { const r = claimLogin(S); overlay(`<h2 class="win">مكافأة اليوم ${r.day}</h2><p>سلسلة دخولك: ${S.login.streak} يوم</p><div class="big">+${r.g} ◆</div>${r.chest ? '<p>+ صندوق قابليات!</p>' : ''}<button data-close="1">استلم</button>`); }
 showUnlocks(grantUnlocks(S));
