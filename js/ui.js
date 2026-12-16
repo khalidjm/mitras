@@ -119,6 +119,7 @@ function armyTab() {
   const NAMES = { skills: 'القابليات', chests: 'الصناديق', tasks: 'المهام اليومية', perks: 'مهارات الجنود', auto: 'القابليات التلقائية', prestige: 'النفير', commander: 'القائد', events: 'الأحداث', weapons: 'أسلحة السور', sk2: 'مكان قابلية ثاني', sk3: 'مكان قابلية ثالث' };
   if (nx) h += `<p class="hint">الجاي: <b>${NAMES[nx[0]]}</b> تنفتح بالمرحلة ${nx[1]}</p>`;
   h += `<p class="hint">اضغط مطوّل على الترقية حتى تكرر · اضغط على الساحة حتى توجّه الرمي · كل 25 مستوى نجمة تضاعف الضرر</p>`;
+  h += `<div class="row">${ic(icon('save', '▣'), '#3a6a8a')}<div class="mid"><b>حفظ التقدم</b><small>نسخة ترجّعها إذا مسحت اللعبة</small></div>${btn('backup', 'افتح', '', true, 'alt')}</div>`;
   return h;
 }
 function skillsTab() {
@@ -240,6 +241,7 @@ function act(a) {
   else if (k === 'w') { ok = buyWall(S); if (ok) { B.baseH = wallH(S.wall) + B.buffs.wall; B.H = B.baseH - B.wallDmg; shake = 4; sfx('wall'); } }
   else if (k === 'slot') { if (openSlot(S, +x)) { save(); showOffer(); } }
   else if (k === 'offer') showOffer();
+  else if (k === 'backup') showBackup();
   else if (k === 'auto') { S.auto = !S.auto; ok = true; }
   else if (k === 'eq') ok = equipSkill(S, +x, y);
   else if (k === 'chest') { const r = openChest(S, x, y); if (r) { sfx('chest'); showChest(x, r); ok = true; } }
@@ -332,8 +334,34 @@ ov.addEventListener('click', e => {
   else if (t.dataset.go) { closeOv(); startLevel(); }
   else if (t.dataset.ep) { pickEndless(S, B, t.dataset.ep); sfx('pick'); closeOv(); banner('الموجة ' + B.wave); }
   else if (t.dataset.do === 'prestige') { const g = doPrestige(S); save(); closeOv(); sfx('win', true); banner(`+${g} ✪`); startLevel(); }
+  else if (t.dataset.do === 'export') exportSave();
+  else if (t.dataset.do === 'import') $('#saveFile').click();
   else if (t.dataset.close) closeOv();
   panelHTML = ''; drawPanel();
+});
+
+// ---------------- backup file: survives deleting the app ----------------
+// In a popup because iOS only opens the share sheet and file picker from a real click, not the panel's pointerdown.
+function showBackup() {
+  overlay(`<h2>حفظ التقدم</h2><p>خزّن ملف بيه كل تقدمك بتطبيق «الملفات» أو iCloud. من تمسح اللعبة وترجع تنزّلها، ارجع لهنا واختار الملف.</p><button data-do="export">خزّن نسخة</button><button class="alt" data-do="import">رجّع من نسخة</button><button class="alt" data-close="1">إغلاق</button><input type="file" id="saveFile" hidden>`);
+}
+async function exportSave() {
+  save();
+  const file = new File([JSON.stringify(S)], `mitras-level-${S.level}.txt`, { type: 'text/plain' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); } catch (e) { if (e.name !== 'AbortError') alert('ما كدرت أخزّن النسخة، جرّب مرة ثانية.'); }
+    return;
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1e4);
+}
+ov.addEventListener('change', async e => {
+  const file = e.target.files && e.target.files[0]; if (!file) return;
+  const N = parseSave(await file.text()), at = s => { const l = locate(s.level); return `المدينة ${l.c} المرحلة ${l.i}`; };
+  e.target.value = ''; // so the same file can be picked again
+  if (!N) { alert('هذا مو ملف حفظ مال المتراس. تقدمك ما تغيّر.'); return; }
+  if (!confirm(`النسخة: ${at(N)}\nتقدمك الحالي: ${at(S)}\nتستبدل الحالي بالنسخة؟`)) return;
+  S = N; save(); location.reload();
 });
 
 // ---------------- battles ----------------

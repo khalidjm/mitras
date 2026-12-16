@@ -54,8 +54,10 @@ for (let round = 0; round < 1500; round++) {
     else endEvent(S, B);
     battles++;
     // save → load round trip
-    S = migrate(JSON.parse(JSON.stringify(S)));
+    S = parseSave(JSON.stringify(S)); if (!S) throw new Error('backup rejected');
     const bad = []; badNums(S, 'S', bad, 0); if (bad.length) { print('NaN in save', bad.join(' ')); errs++; }
   } catch (e) { errs++; print('ERROR round', round, 'level', S.level, e, e.stack); if (errs > 5) break; }
 }
+for (const bad of ['', 'hello', '{}', 'null', '{"level":5,"slots":[null,null,null,null,null]}', JSON.stringify({ ...S, cash: null }), JSON.stringify({ ...S, slots: [{ t: 'nope', l: 1 }, null, null, null, null] }), JSON.stringify({ ...S, x: '<img>' })])
+  if (parseSave(bad)) { errs++; print('bad backup accepted', bad.slice(0, 60)); }
 print('battles', battles, JSON.stringify(stats), 'errors', errs, 'level', S.level, 'gems', Math.round(S.gems));

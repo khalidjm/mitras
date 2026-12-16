@@ -182,6 +182,18 @@ function migrate(o) {
   S.v = 2;
   return S;
 }
+// A backup file picked by the player: null unless it is a save this game can really run.
+function parseSave(text) {
+  try {
+    if (text.includes('<')) return null; // saved text ends up in the page's HTML
+    const o = JSON.parse(text);
+    if (!(o.level >= 1 && o.level < 1e5) || o.slots.length !== 5 || !o.slots[0] || o.slots.some(s => s && !UT[s.t])) return null;
+    const S = migrate(o);
+    if (![S.cash, S.gems, S.medals, S.wall, S.heat, armyDps(S)].every(Number.isFinite)) return null;
+    step(S, newBattle(S), .05);
+    return S;
+  } catch { return null; }
+}
 function track(S, k, n = 1) {
   S.stat[k] = (S.stat[k] || 0) + n;
   if (S.daily.prog) S.daily.prog[k] = (S.daily.prog[k] || 0) + n;

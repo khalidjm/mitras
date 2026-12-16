@@ -42,6 +42,7 @@ const ICON_SVG = {
   medal: '<path d="M7 1h4l2 6H9zM13 1h4l-2 6h-2z" opacity=".6"/><circle cx="12" cy="15" r="7"/><path d="M12 10.5l1.4 2.9 3.1.4-2.3 2.2.6 3.1-2.8-1.5-2.8 1.5.6-3.1-2.3-2.2 3.1-.4z" fill="#fff" opacity=".5"/>',
   gear: '<circle cx="12" cy="12" r="7.5"/><rect x="10.5" y="1" width="3" height="22" rx="1"/><rect x="10.5" y="1" width="3" height="22" rx="1" transform="rotate(45 12 12)"/><rect x="10.5" y="1" width="3" height="22" rx="1" transform="rotate(90 12 12)"/><rect x="10.5" y="1" width="3" height="22" rx="1" transform="rotate(135 12 12)"/><circle cx="12" cy="12" r="3.2" fill="#fff" opacity=".5"/>',
   refresh: '<path d="M12 3a9 9 0 1 0 9 9h-3.2A5.8 5.8 0 1 1 12 6.2V9.5l5-4.7L12 0z"/>',
+  save: '<path d="M3 3h14l4 4v14H3z" opacity=".55"/><rect x="7" y="3" width="9" height="6"/><rect x="6.5" y="13" width="11" height="8"/>',
   check: '<path d="M2 12.5 5 9.5l4.5 4.5L19 4.5l3 3L9.5 20z"/>',
   dot: '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="12" cy="12" r="3"/>',
   gem: '<path d="M6 3h12l4 6-10 13L2 9z"/><path d="M2 9h20M8.5 3 7 9l5 13 5-13-1.5-6" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.2"/>',
