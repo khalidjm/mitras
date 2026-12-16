@@ -38,7 +38,8 @@ function hud() {
   $('#lives').innerHTML = icon('heart', '♥') + ' ' + B.lives;
   $('#cash').innerHTML = icon('coin', '●') + ' ' + fmt(S.cash);
   $('#gems').innerHTML = icon('gem', '◆') + ' ' + fmt(S.gems);
-  $('#dps').textContent = fmt(armyDps(S) * battleM(B)) + ' dmg/s' + (S.vets ? `  ★${S.vets}` : '');
+  $('#dps').textContent = fmt(armyDps(S) * battleM(B)) + ' dmg/s' + (S.vets ? `  ★${S.vets}` : '') + (B.heat > 1.05 ? `  · الخطر ×${B.heat.toFixed(1)}` : '');
+  $('#stage').classList.toggle('danger', B.phase === 'play' && (B.h > B.H * .65 || B.lives <= B.maxLives * .3));
   skillBar();
 }
 function skillBar() {
@@ -394,6 +395,7 @@ function loop(now) {
     while (B.ev.length) {
       const e = B.ev.shift();
       if (e === 'giant') { banner('العملاق قادم!'); shake = 8; sfx('giant'); }
+      else if (e === 'rush') { banner('الهجمة الأخيرة!'); shake = 8; sfx('boss'); }
       else if (e === 'over') { shake = Math.max(shake, 3); sfx('over'); }
       else if (e === 'rock') { shake = 5; sfx('rock'); }
       else if (e === 'roar') { banner('العملاق يصرخ! الزومبي أسرع', 1.5); sfx('roar'); }

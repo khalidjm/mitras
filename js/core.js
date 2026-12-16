@@ -168,7 +168,7 @@ function newState() {
     cards: {}, sk: {}, skEq: [null, null, null], auto: false, cmd: 0, ww: {}, pr: {},
     chests: { unit: 0, skill: 0, wall: 0 }, freeT: 0, stat: {}, ach: {}, cps: 0, lastT: 0,
     daily: { day: '', prog: {}, claimed: {}, bonus: false }, login: { day: '', streak: 0, pending: 0 },
-    ev: null, tut: {},
+    ev: null, tut: {}, heat: 1,
   };
 }
 // Older saves get the new fields; keep their progress.
@@ -270,7 +270,7 @@ function doPrestige(S) {
   const g = prestigeGain(S);
   if (!g || !unlocked(S, 'prestige')) return 0;
   const { c, start } = locate(S.level);
-  S.medals += g; S.level = start;
+  S.medals += g; S.level = start; S.heat = 1;
   S.slots = freshSlots(S); S.wall = prM(S, 'base'); S.offer = null; S.perkOffer = null;
   S.cash = startCash(S, c);
   track(S, 'prestiges');
@@ -471,6 +471,17 @@ const ENDLESS_PICKS = [
 ];
 
 // ---------------- battle ----------------
+// Danger: an easy win makes the next level's zombies tougher, a costly one eases them, so a strong army
+// still gets a fight. Never below 1, so a weak army never faces more than the level's own numbers.
+const HEAT = { from: 4, none: 1.8, easy: 1.5, calm: 1.25, hurt: .8, lose: .5, boss: .7, max: 30 }; // boss: bosses take only part of it (power)
+const RUSH = { at: .7, lull: 2.5, rate: 2 }; // at heat above 1 the last part of a level arrives as one big charge
+function nextHeat(S, B) {
+  if (S.level < HEAT.from) return 1;
+  const lost = 1 - B.lives / B.maxLives;
+  const m = B.phase === 'lost' ? HEAT.lose : lost > .4 ? HEAT.hurt : lost > 0 || B.peak > .65 ? 1 : B.peak > .35 ? HEAT.calm : B.peak > .12 ? HEAT.easy : HEAT.none;
+  return Math.max(1, Math.min(HEAT.max, S.heat * m));
+}
+
 const ZT = {
   walk:     { n: 'زومبي', hp: 1, spd: [1.1, 1.5], cash: 1, w: 1, climb: .13, sz: 1 },
   run:      { n: 'راكض', hp: .7, spd: [2.2, 2.7], cash: 1, w: 1, climb: .2, sz: .95 },
@@ -491,7 +502,7 @@ function baseBattle(S, info, lives) {
     Z: [], shells: [], acc: [], spawnAcc: 0, overAcc: 0, h: 0, toe: 0, phase: 'play', endT: 0, cash: 0,
     giantAt: [], ev: [], fx: [], tr: [], cd: {}, rage: 0, slow: 0, roar: 0, fireT: 0, drone: 0, mines: [], timed: [],
     stun: [0, 0, 0, 0, 0], focus: null, drop: null, dropT: 45, buffs: { dmg: 0, slow: 0, cool: 0, crit: 0, wall: 0 },
-    cmdAcc: 0, stakeAcc: 0, catT: 3, droneAcc: 0, blasts: [], wave: 0, pts: 0, megaDmg: 0, perfect: true, dps: armyDps(S),
+    cmdAcc: 0, stakeAcc: 0, catT: 3, droneAcc: 0, blasts: [], wave: 0, pts: 0, megaDmg: 0, heat: info.mode !== 'camp' ? 1 : info.boss ? S.heat ** HEAT.boss : S.heat, rush: 0, lull: 0, peak: 0, perfect: true, dps: armyDps(S),
   };
 }
 function initCooldowns(S, B) { for (const id of S.skEq) if (id) B.cd[id] = skCd(S, B, id) / 2; }
@@ -554,7 +565,7 @@ function newMega(S) {
 }
 
 function spawnZ(B, type) {
-  const zt = ZT[type], hp = B.info.hp * zt.hp * (type === 'giant' && B.info.cityBoss ? 1.3 : 1);
+  const zt = ZT[type], hp = B.info.hp * B.heat * zt.hp * (type === 'giant' && B.info.cityBoss ? 1.3 : 1);
   const z = { x: 18.5 + Math.random() * 2.5, hp, mhp: hp, spd: zt.spd[0] + Math.random() * (zt.spd[1] - zt.spd[0]),
     t: type, st: 0, a: 0, ph: Math.random() * 6, fl: 0, dead: false, j: Math.random(), abT: 5 + Math.random() * 3, ab: 0 };
   if (zt.air) z.fy = 3 + Math.random() * 3.5;
@@ -587,7 +598,7 @@ function hit(S, B, z, d, k, area) {
   B.cash += c; S.cash += c; S.kills++; B.killed++;
   track(S, 'kills');
   if (z.t === 'giant') { track(S, 'giants'); B.ev.push('gdown'); }
-  if (ZT[z.t].gas) B.blasts.push({ x: zx(B, z), y: zy(B, z), d: B.info.hp * 3 });
+  if (ZT[z.t].gas) B.blasts.push({ x: zx(B, z), y: zy(B, z), d: B.info.hp * B.heat * 3 });
   if (B.fx.length < 70) B.fx.push({ kill: 1, x: zx(B, z), y: zy(B, z), zt: z.t, cash: c, t: 0 });
   sfx('die', z.t);
 }
@@ -675,7 +686,7 @@ function fire(S, B, k, dmg) {
 // ---------------- skills in battle ----------------
 function castSkill(S, B, id) {
   if (!id || !S.sk[id] || B.phase !== 'play' || (B.cd[id] || 0) > 0) return false;
-  const lv = S.sk[id].lv, m = skLvM(lv), hp = B.info.hp;
+  const lv = S.sk[id].lv, m = skLvM(lv), hp = B.info.hp * B.heat;
   B.cd[id] = skCd(S, B, id);
   track(S, 'skills');
   if (id === 'oil') { for (const z of B.Z) if (!z.dead && z.st === 1 && !isAir(z)) hit(S, B, z, hp * 2.2 * m, -1, true); B.fx.push({ oil: 1, t: 0 }); }
@@ -729,9 +740,11 @@ function step(S, B, dt) {
   if (B.mode === 'mega') {
     B.spawnAcc += dt * 2.2;
     while (B.spawnAcc >= 1) { B.spawnAcc--; if (B.Z.length < 120) spawnZ(B, pickType(info)); }
-  } else if (B.spawned < info.N) {
+  } else if (B.lull > 0) B.lull -= dt;
+  else if (B.spawned < info.N) {
     const prog = B.spawned / info.N;
-    B.spawnAcc += dt * info.N / info.T * (.7 + .6 * prog);
+    if (B.mode === 'camp' && !B.rush && B.heat > 1.1 && prog >= RUSH.at) { B.rush = 1; B.lull = RUSH.lull; B.ev.push('rush'); }
+    B.spawnAcc += dt * info.N / info.T * (.7 + .6 * prog) * (B.rush ? Math.min(RUSH.rate, B.heat) : 1);
     while (B.spawnAcc >= 1 && B.spawned < info.N && B.Z.length < 260) {
       B.spawnAcc--;
       let type = pickType(info);
@@ -746,6 +759,7 @@ function step(S, B, dt) {
   const target = Math.min(B.H + .4, Math.sqrt(PILE_A * V));
   B.h += (target - B.h) * Math.min(1, dt * 3);
   B.toe = B.h;
+  B.peak = Math.max(B.peak, B.h / B.H);
 
   // movement
   const screams = [];
@@ -916,6 +930,7 @@ function setFocus(B, x) { B.focus = { x: Math.max(0, Math.min(FIELD, x)), t: 6 }
 // ---------------- results ----------------
 function winLevel(S, B) {
   const info = B.info;
+  S.heat = nextHeat(S, B);
   const bonus = (B.cash * .3 + 5 * info.cpk) * (info.boss ? 2 : 1);
   S.cash += bonus;
   const gems = info.cityBoss ? 25 : info.boss ? 5 : 1;
@@ -926,7 +941,7 @@ function winLevel(S, B) {
   const res = { bonus, gems, city: false, perfect: B.perfect };
   if (info.cityBoss) {
     const gain = S.slots.reduce((a, s) => a + (s ? stars(s.l) : 0), 0) + 5;
-    S.vets += gain;
+    S.vets += gain; S.heat = 1;
     S.slots = freshSlots(S); S.wall = prM(S, 'base'); S.offer = null; S.perkOffer = null;
     const supply = startCash(S, info.c + 1) * 2;
     S.cash += supply; S.gems += 30;
@@ -940,7 +955,7 @@ function winLevel(S, B) {
 }
 function loseLevel(S, B) {
   const back = Math.max(B.info.start, S.level - 2);
-  S.level = back;
+  S.heat = nextHeat(S, B); S.level = back;
   return back;
 }
 // Endless and mega battles: bank the points.
