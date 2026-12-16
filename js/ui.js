@@ -426,6 +426,8 @@ function loop(now) {
       else if (e === 'rush') { banner('الهجمة الأخيرة!'); shake = 8; sfx('boss'); }
       else if (e === 'over') { shake = Math.max(shake, 3); sfx('over'); }
       else if (e === 'rock') { shake = 5; sfx('rock'); }
+      else if (e === 'smash1') banner('العملاق وصل! راح يكسر السور');
+      else if (e === 'smash') { shake = 9; sfx('kami'); }
       else if (e === 'roar') { banner('العملاق يصرخ! الزومبي أسرع', 1.5); sfx('roar'); }
       else if (e === 'kami') { banner('انتحاري كسر السور!', 1.5); shake = 9; sfx('kami'); }
       else if (e === 'gdown') { banner('سقط العملاق!'); shake = 10; sfx('gdown'); }

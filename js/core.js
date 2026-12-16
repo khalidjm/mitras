@@ -168,7 +168,7 @@ function newState() {
     cards: {}, sk: {}, skEq: [null, null, null], auto: false, cmd: 0, ww: {}, pr: {},
     chests: { unit: 0, skill: 0, wall: 0 }, freeT: 0, stat: {}, ach: {}, cps: 0, lastT: 0,
     daily: { day: '', prog: {}, claimed: {}, bonus: false }, login: { day: '', streak: 0, pending: 0 },
-    ev: null, tut: {}, heat: 1,
+    ev: null, tut: {}, heat: 1, fell: 0, // fell: last level lost
   };
 }
 // Older saves get the new fields; keep their progress.
@@ -282,7 +282,7 @@ function doPrestige(S) {
   const g = prestigeGain(S);
   if (!g || !unlocked(S, 'prestige')) return 0;
   const { c, start } = locate(S.level);
-  S.medals += g; S.level = start; S.heat = 1;
+  S.medals += g; S.level = start; S.heat = 1; S.fell = 0;
   S.slots = freshSlots(S); S.wall = prM(S, 'base'); S.offer = null; S.perkOffer = null;
   S.cash = startCash(S, c);
   track(S, 'prestiges');
@@ -491,6 +491,7 @@ function nextHeat(S, B) {
   if (S.level < HEAT.from) return 1;
   const lost = 1 - B.lives / B.maxLives;
   const m = B.phase === 'lost' ? HEAT.lose : lost > .4 ? HEAT.hurt : lost > 0 || B.peak > .65 ? 1 : B.peak > .35 ? HEAT.calm : B.peak > .12 ? HEAT.easy : HEAT.none;
+  if (m > 1 && S.level < S.fell) return S.heat; // replaying the way back to a lost level must not make it harder again
   return Math.max(1, Math.min(HEAT.max, S.heat * m));
 }
 
@@ -504,9 +505,11 @@ const ZT = {
   gas:      { n: 'حامل الوقود', d: 'ينفجر من يموت ويأذي اللي حوله', hp: 1.2, spd: [1, 1.2], cash: 2, w: 1, climb: .12, sz: 1.05, gas: 1 },
   screamer: { n: 'الصارخ', d: 'يسرّع الزومبي اللي حوله', hp: 1.5, spd: [.9, 1.1], cash: 2, w: 1, climb: .1, sz: 1, scream: 1 },
   kami:     { n: 'الانتحاري', d: 'ينفجر بالسور ويوطّيه لآخر المعركة', hp: .8, spd: [2.6, 3], cash: 2, w: 0, climb: 0, sz: .95, kami: 1 },
-  giant:    { n: 'العملاق', d: 'يرمي صخر يعطّل جنودك ويصرخ يسرّع الزومبي', hp: 45, spd: [.5, .55], cash: 30, w: 6, climb: .05, sz: 2.4, giant: 1 },
+  giant:    { n: 'العملاق', d: 'يرمي صخر يعطّل جنودك ويصرخ يسرّع الزومبي، وإذا وصل للسور يكسره ويعبر', hp: 45, spd: [.5, .55], cash: 30, w: 6, climb: .05, sz: 2.4, giant: 1 },
 };
 
+const SMASH = { every: 3, part: .08, low: 3 }; // a giant at the wall: seconds per blow, share of the wall it breaks, height it steps over
+function breakWall(B, m) { B.wallDmg = Math.max(B.wallDmg, Math.min(B.baseH - SMASH.low, B.wallDmg + m)); B.H = B.baseH - B.wallDmg; }
 function baseBattle(S, info, lives) {
   const H = wallH(S.wall);
   return {
@@ -792,17 +795,25 @@ function step(S, B, dt) {
       if (z.x <= B.toe + .3) {
         if (zt.kami) {
           z.dead = true; B.killed++;
-          B.wallDmg = Math.min(B.baseH - 3, B.wallDmg + 1.25); B.H = B.baseH - B.wallDmg;
+          breakWall(B, 1.25);
           B.fx.push({ boom: 1, x: .5, y: B.h, r: 2, t: 0 }); B.ev.push('kami');
           continue;
         }
         z.st = 1; z.a = 0;
+        if (zt.giant) { z.sm = SMASH.every; B.ev.push('smash1'); }
       }
     } else {
       z.a = Math.min(1, z.a + zt.climb * climbM * dt * (1.2 - .4 * z.j)); z.ph += dt * 2;
-      if (z.a >= 1 && B.h < B.H - REACH) { // top of a low pile: keep climbing the stones, slower than the pile
+      if (zt.giant) { // too heavy to climb the stones: breaks the wall down, then steps over it
+        if ((z.sm -= dt) <= 0) {
+          z.sm = SMASH.every;
+          if (B.H <= SMASH.low + .01) { z.dead = true; B.lives -= 5; B.perfect = false; B.ev.push('over'); B.killed++; continue; }
+          breakWall(B, B.baseH * SMASH.part);
+          B.fx.push({ boom: 1, x: .3, y: zy(B, z) + 2, r: 1.6, t: 0 }); B.ev.push('smash');
+        }
+      } else if (z.a >= 1 && B.h < B.H - REACH) { // top of a low pile: keep climbing the stones, slower than the pile
         z.wh = Math.max(z.wh || 0, B.h) + WALL_CLIMB * climbM * (zt.climb / .13) * dt;
-        if (z.wh >= B.H - .2) { z.dead = true; B.lives -= zt.giant ? 5 : 1; B.perfect = false; B.ev.push('over'); B.killed++; }
+        if (z.wh >= B.H - .2) { z.dead = true; B.lives--; B.perfect = false; B.ev.push('over'); B.killed++; }
       }
     }
     // giant abilities
@@ -967,7 +978,7 @@ function winLevel(S, B) {
 }
 function loseLevel(S, B) {
   const back = Math.max(B.info.start, S.level - 2);
-  S.heat = nextHeat(S, B); S.level = back;
+  S.heat = nextHeat(S, B); S.fell = S.level; S.level = back;
   return back;
 }
 // Endless and mega battles: bank the points.

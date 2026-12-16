@@ -132,7 +132,7 @@ function zombie(z) {
   px(x - 2.4 * s, by - 6 * s, 1 * s, 6 * s, 'rgba(0,0,0,.25)');
   px(x - 1.7 * s, by - 9.5 * s, 3.5 * s, 3.5 * s, skin);
   px(x + .6 * s, by - 8.5 * s, 1 * s, 1 * s, z.t === 'giant' ? '#ff3020' : '#1a1a1a');
-  if (onWall(z)) { const r = Math.sin(z.ph * 3) * 1.5 * s; px(x + 1.4 * s, by - 11 * s + r, 1.3 * s, 5 * s, skin); px(x - .2 * s, by - 10.5 * s - r, 1.3 * s, 4.5 * s, skin); } // hands up, gripping the stones
+  if (onWall(z) || z.sm < .9) { const r = Math.sin(z.ph * 3) * 1.5 * s; px(x + 1.4 * s, by - 11 * s + r, 1.3 * s, 5 * s, skin); px(x - .2 * s, by - 10.5 * s - r, 1.3 * s, 4.5 * s, skin); } // hands up, gripping the stones
   else px(x + 1.6 * s, by - 5.5 * s, 3.4 * s, 1.3 * s, skin); // arms reach for the wall
   if (z.net > 0) { ctx.strokeStyle = 'rgba(220,200,150,.8)'; ctx.lineWidth = 1; for (let a = 0; a < 3; a++) { ctx.beginPath(); ctx.moveTo(x - 3 * s + a * 3 * s, by - 10 * s); ctx.lineTo(x - 3 * s + a * 3 * s, y); ctx.moveTo(x - 3.5 * s, by - 9 * s + a * 3.5 * s); ctx.lineTo(x + 3.5 * s, by - 9 * s + a * 3.5 * s); ctx.stroke(); } }
   if (z.t === 'armor') { px(x - 2 * s, by - 10.5 * s, 4 * s, 1.5 * s, '#9aa0a8'); px(x - 2.6 * s, by - 5.5 * s, 5.2 * s, 3 * s, '#8a9098'); }
