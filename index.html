@@ -24,19 +24,20 @@ button{font-family:inherit}
 #top .city small{display:block;font:400 11px Tajawal;color:var(--dim);overflow:hidden;text-overflow:ellipsis}
 .pill{background:var(--card);border-radius:20px;padding:3px 8px;font-weight:800;white-space:nowrap;font-size:13px}
 .pill.cash{color:var(--gold)} .pill.life{color:#ff7a66} .pill.gem{color:#7ad8ff}
-#spd,#snd{border:0;background:var(--card2);color:var(--ink);font:800 13px Tajawal;border-radius:8px;padding:4px 7px}
-#spd.on{background:var(--blue)}
+#ctl{position:absolute;top:6px;left:8px;display:flex;gap:6px;direction:ltr}
+#ctl button{min-width:44px;height:44px;display:grid;place-items:center;border:1px solid #fff3;border-radius:12px;padding:0 8px;background:#0009;color:#fff;font:800 14px Tajawal}
+#ctl button[hidden]{display:none}
+#ctl #spd.on{background:var(--blue)}
 #stage{position:relative;flex:0 0 auto;height:min(38vh,340px)}
 canvas{display:block;width:100%;height:100%;touch-action:none}
 #prog{position:absolute;left:10px;right:10px;bottom:5px;height:6px;background:#0008;border-radius:4px;overflow:hidden}
 #prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#6c3,#ad4)}
-#banner{position:absolute;top:30px;left:0;right:0;text-align:center;font:700 20px "Reem Kufi",Tajawal;color:#fff;text-shadow:0 2px 6px #000;pointer-events:none;opacity:0;transition:opacity .3s}
+#banner{position:absolute;top:76px;left:0;right:0;text-align:center;font:700 20px "Reem Kufi",Tajawal;color:#fff;text-shadow:0 2px 6px #000;pointer-events:none;opacity:0;transition:opacity .3s}
 #banner.on{opacity:1}
 #stage::after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 46px #f02010;opacity:0;transition:opacity .4s}
 #stage.danger::after{opacity:.85}
-#dps{position:absolute;top:6px;left:10px;font-weight:800;font-size:12px;color:#ffe9b0;text-shadow:0 1px 3px #000;direction:ltr}
+#dps{position:absolute;top:54px;left:10px;font-weight:800;font-size:12px;color:#ffe9b0;text-shadow:0 1px 3px #000}
 #skbar{position:absolute;left:8px;bottom:14px;display:flex;gap:6px;direction:ltr}
-#quit{position:absolute;left:8px;top:30px;border:0;border-radius:8px;padding:5px 10px;background:#0009;color:#fff;font:800 12px Tajawal;border:1px solid #fff4}
 .sk{width:52px;height:52px;border-radius:50%;border:2px solid #0008;position:relative;overflow:hidden;color:#fff;font:800 11px Tajawal;background:var(--c,#444);box-shadow:0 2px 8px #0008;padding:0}
 .sk::after{content:"";position:absolute;left:0;right:0;top:0;height:var(--p,0%);background:#000a}
 .sk span{position:relative;z-index:1;text-shadow:0 1px 2px #000}
@@ -46,10 +47,10 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 .sk.ready{animation:pulse 1.2s infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 4px #ffe08a88,0 2px 8px #0008}}
 .sk.empty{background:#0006;border:2px dashed #fff5;font-size:22px}
-.sk.auto{width:40px;height:40px;align-self:center;background:#333}.sk.auto.on{background:var(--green);color:#0d1a0c}
+.sk.auto{width:44px;height:44px;align-self:center;background:#333}.sk.auto.on{background:var(--green);color:#0d1a0c}
 #panel{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:8px 8px 10px;-webkit-overflow-scrolling:touch}
 #tabs{display:flex;background:#0d0b09;padding:4px 2px calc(4px + env(safe-area-inset-bottom))}
-.tab{flex:1;border:0;background:none;color:var(--dim);font:700 10px Tajawal;padding:8px 0;position:relative;border-radius:8px}
+.tab{flex:1;border:0;background:none;color:var(--dim);font:700 11px Tajawal;padding:8px 0;position:relative;border-radius:8px}
 .tab i{display:block;font-style:normal;font-size:18px;line-height:1.1}
 .tab.on{color:var(--gold);background:var(--card)} .tab.lock{opacity:.45}
 .tab em{position:absolute;top:2px;right:22%;width:8px;height:8px;border-radius:50%;background:var(--red)}
@@ -59,7 +60,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 .ic svg{width:64%;height:64%}
 .tab i svg{width:20px;height:20px;vertical-align:middle}
 .pill svg{width:13px;height:13px;vertical-align:-2px}
-#snd svg{width:18px;height:18px;display:block}
+#ctl svg{width:20px;height:20px;display:block}
 .sk.auto svg,.sk.empty svg{width:20px;height:20px;color:#fff;filter:none}.sk.auto.on svg{color:#0d1a0c}
 .evc .ic{float:right;margin-left:10px}
 .mid{flex:1}
@@ -68,12 +69,12 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 .tag{display:inline-block;background:#3a2f20;color:var(--gold);font-size:11px;border-radius:6px;padding:0 5px;margin:2px 0 0 3px}
 .stars{color:var(--gold);font-size:12px;letter-spacing:1px}
 .bar{height:5px;background:#0006;border-radius:3px;margin-top:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold)}
-.buy{border:0;border-radius:10px;min-width:88px;padding:8px 6px;font:800 15px Tajawal;background:var(--green);color:#0d1a0c;direction:ltr}
-.buy small{display:block;font-size:10px;font-weight:700;opacity:.8}
+.buy{border:0;border-radius:10px;min-width:88px;min-height:44px;padding:8px 6px;font:800 15px Tajawal;background:var(--green);color:#0d1a0c;direction:ltr}
+.buy small{display:block;font-size:11px;font-weight:700;opacity:.8}
 .buy.off{background:#3a332b;color:#8c7f6a}.buy.max{background:#3a332b;color:var(--gold)}.buy.alt{background:var(--card2);color:var(--ink)}
 .buy.back{min-width:0;padding:6px 14px;margin-bottom:8px}
 .minis{display:flex;gap:4px}
-.mini{border:0;width:30px;height:30px;border-radius:8px;background:var(--card2);color:var(--ink);font:800 14px Tajawal}.mini.on{background:var(--gold);color:#14110e}
+.mini{border:0;width:44px;height:44px;border-radius:8px;background:var(--card2);color:var(--ink);font:800 14px Tajawal}.mini.on{background:var(--gold);color:#14110e}
 .sec{font:700 14px "Reem Kufi",Tajawal;color:var(--gold);margin:10px 2px 6px}
 .eq{display:flex;gap:8px}.eqs{flex:1;background:var(--card);border-radius:12px;padding:8px;text-align:center}.eqs .ic{margin:0 auto 4px}.eqs small{color:var(--dim);font-size:12px}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
@@ -81,7 +82,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 .prbox{background:var(--card);border-radius:14px;padding:12px;text-align:center;margin-bottom:8px}
 .prbox p{color:var(--dim);margin:6px 0;font-size:13px}
 .big{font:800 28px Tajawal;color:var(--gold);margin:6px 0;direction:ltr}
-.go{border:0;border-radius:12px;padding:11px;font:800 16px Tajawal;background:var(--green);color:#0d1a0c;width:100%;margin-top:6px}
+.go{min-height:44px;border:0;border-radius:12px;padding:11px;font:800 16px Tajawal;background:var(--green);color:#0d1a0c;width:100%;margin-top:6px}
 .evc{background:linear-gradient(135deg,color-mix(in srgb,var(--c) 35%,var(--card)),var(--card));border-radius:14px;padding:12px;margin-bottom:10px}
 .evc b{font:700 18px "Reem Kufi",Tajawal}.evc small{display:block;color:var(--dim);font-size:12px;margin-top:3px}.evc .buy{margin-top:6px}
 .hint{color:var(--dim);font-size:12px;text-align:center;margin:4px 0 8px}
@@ -109,10 +110,8 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
     <span class="pill life" id="lives">♥ 20</span>
     <span class="pill cash" id="cash">0</span>
     <span class="pill gem" id="gems">0</span>
-    <button id="snd" aria-label="الصوت">🔊</button>
-    <button id="spd">x1</button>
   </div>
-  <div id="stage"><canvas id="cv"></canvas><div id="dps"></div><div id="banner"></div><div id="skbar"></div><button id="quit" hidden>انسحاب</button><div id="prog"><i></i></div></div>
+  <div id="stage"><canvas id="cv"></canvas><div id="dps"></div><div id="banner"></div><div id="skbar"></div><div id="ctl"><button id="pause" aria-label="إيقاف مؤقت"></button><button id="spd" aria-label="السرعة">x1</button><button id="snd" aria-label="الصوت">🔊</button><button id="quit" hidden>انسحاب</button></div><div id="prog"><i></i></div></div>
   <div id="panel"></div>
   <div id="tabs"></div>
 </div>

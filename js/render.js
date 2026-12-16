@@ -26,7 +26,7 @@ function drawBack(ci, c) {
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, GY);
   for (let i = 0; i < 30; i++) px(hash(i + c) * W, hash(i * 3 + c) * GY * .45, 1.5, 1.5, `rgba(255,255,255,${.2 + hash(i * 7) * .5})`);
   ctx.fillStyle = '#fff4d8'; ctx.globalAlpha = .85;
-  ctx.beginPath(); ctx.arc(W * .18, GY * .22, 14, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+  ctx.beginPath(); ctx.arc(W * .6, GY * .16, 14, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
   // far skyline
   ctx.fillStyle = 'rgba(0,0,0,.22)';
   for (let x = 0, i = 0; x < W; i++) { const w = 18 + hash(i + c * 9) * 30, h = 14 + hash(i * 5 + c) * 40; ctx.fillRect(x, GY - h - 6, w, h + 6); x += w + 2; }

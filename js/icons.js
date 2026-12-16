@@ -71,6 +71,7 @@ const ICON_SVG = {
   ep_slow: '<path d="M1 12h22M5 8l4 8M9 8l-4 8M15 8l4 8M19 8l-4 8" stroke="currentColor" stroke-width="2"/>',
   ep_cool: '<path d="M3 9h14v6a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 2c-1 2 1 3 0 5M11 2c-1 2 1 3 0 5" fill="none" stroke="currentColor" stroke-width="1.6"/>',
   // events
+  pause: '<rect x="5" y="4" width="5" height="16" rx="1"/><rect x="14" y="4" width="5" height="16" rx="1"/>',
   ev_endless: '<path d="M6.5 7.5c3 0 5 4.5 5.5 4.5s2.5-4.5 5.5-4.5a4.5 4.5 0 0 1 0 9c-3 0-5-4.5-5.5-4.5s-2.5 4.5-5.5 4.5a4.5 4.5 0 0 1 0-9z" fill="none" stroke="currentColor" stroke-width="2.6"/>',
   ev_mega: '<path d="M12 2a9 9 0 0 0-9 9c0 3 1.5 5 3 6v4h12v-4c1.5-1 3-3 3-6a9 9 0 0 0-9-9z"/><circle cx="8.5" cy="11.5" r="2.3" fill="#000" opacity=".5"/><circle cx="15.5" cy="11.5" r="2.3" fill="#000" opacity=".5"/><path d="M10 21v-3M14 21v-3" stroke="#000" stroke-opacity=".5" stroke-width="1.5"/>',
   ev_fac: '<path d="M2 22V10l6 3.5V10l6 3.5V4h3V2h3v20z"/><rect x="5" y="16" width="3" height="3" fill="#fff" opacity=".45"/><rect x="11" y="16" width="3" height="3" fill="#fff" opacity=".45"/>',

@@ -38,7 +38,7 @@ function hud() {
   $('#lives').innerHTML = icon('heart', '♥') + ' ' + B.lives;
   $('#cash').innerHTML = icon('coin', '●') + ' ' + fmt(S.cash);
   $('#gems').innerHTML = icon('gem', '◆') + ' ' + fmt(S.gems);
-  $('#dps').textContent = fmt(armyDps(S) * battleM(B)) + ' dmg/s' + (S.vets ? `  ★${S.vets}` : '') + (B.heat > 1.05 ? `  · الخطر ×${B.heat.toFixed(1)}` : '');
+  $('#dps').textContent = fmt(armyDps(S) * battleM(B)) + ' ضرر/ث' + (S.vets ? ` · ★${S.vets}` : '') + (B.heat > 1.05 ? ` · الخطر ×${B.heat.toFixed(1)}` : '');
   $('#stage').classList.toggle('danger', B.phase === 'play' && (B.h > B.H * .65 || B.lives <= B.maxLives * .3));
   skillBar();
 }
@@ -84,8 +84,10 @@ function badge(id) {
   return false;
 }
 function drawTabs() {
-  const h = TABS.map(t => {
-    const lock = t.lock && !unlocked(S, t.lock);
+  const locked = t => t.lock && !unlocked(S, t.lock);
+  const next = Math.min(...TABS.filter(locked).map(t => UNLOCK[t.lock])); // of the locked tabs, show only the next to open
+  const h = TABS.filter(t => !locked(t) || UNLOCK[t.lock] === next).map(t => {
+    const lock = locked(t);
     return `<button class="tab${tab === t.id ? ' on' : ''}${lock ? ' lock' : ''}" data-tab="${t.id}"><i>${lock ? icon('lock', '🔒') : icon('tab_' + t.id, t.i)}</i>${t.n}${!lock && badge(t.id) ? '<em></em>' : ''}</button>`;
   }).join('');
   const el = $('#tabs');
@@ -94,6 +96,7 @@ function drawTabs() {
 function setTab(id) {
   const t = TABS.find(x => x.id === id);
   if (t.lock && !unlocked(S, t.lock)) { banner(`${t.n} تنفتح بالمرحلة ${UNLOCK[t.lock]}`); return; }
+  stopPress();
   tab = id; evView = ''; panelHTML = ''; drawPanel(); $('#panel').scrollTop = 0;
 }
 // on touch, not click: a click is lost if the bar redraws mid-tap
@@ -111,10 +114,10 @@ function armyTab() {
     }
     const ut = UT[s.t], c = unitCost(S, k), st = stars(s.l), cl = (S.cards[s.t] && S.cards[s.t].lv) || 0;
     const perks = s.perks.map(p => `<span class="tag">${PERKS[p].n}</span>`).join('');
-    h += `<div class="row">${ic(icon(s.t, ut.n[0]), ut.c)}<div class="mid"><b>${ut.n}</b><span class="lv">Lv.${s.l}</span> <span class="stars">${'★'.repeat(Math.min(st, 6))}${st > 6 ? '+' + (st - 6) : ''}</span>${cl ? `<span class="lv">بطاقة ${cl}</span>` : ''}<small>${fmt(unitDps(S, k))} ضرر/ث · ${men(s.l)} ${men(s.l) > 1 ? 'جنود' : 'جندي'}${B.stun[k] > 0 ? ' · <span style="color:#ffe060">معطّل!</span>' : ''}</small>${perks ? `<div>${perks}</div>` : ''}<div class="bar"><i style="width:${(s.l % 25) / 25 * 100}%"></i></div></div>${btn('u:' + k, fmt(c), 'ترقية', S.cash >= c, 'hold')}</div>`;
+    h += `<div class="row">${ic(icon(s.t, ut.n[0]), ut.c)}<div class="mid"><b>${ut.n}</b> <span class="lv">مستوى ${s.l}</span> <span class="stars">${'★'.repeat(Math.min(st, 6))}${st > 6 ? '+' + (st - 6) : ''}</span>${cl ? `<span class="lv">بطاقة ${cl}</span>` : ''}<small>${fmt(unitDps(S, k))} ضرر/ث · ${men(s.l)} ${men(s.l) > 1 ? 'جنود' : 'جندي'}${B.stun[k] > 0 ? ' · <span style="color:#ffe060">معطّل!</span>' : ''}</small>${perks ? `<div>${perks}</div>` : ''}<div class="bar"><i style="width:${(s.l % 25) / 25 * 100}%"></i></div></div>${btn('u:' + k, fmt(c), 'ترقية', S.cash >= c, 'hold')}</div>`;
   }
   const max = S.wall >= WALL_MAX, wc = max ? 0 : wallCost(S);
-  h += `<div class="row">${ic(icon('wall', '▦'), '#86725a')}<div class="mid"><b>السور</b><span class="lv">Lv.${S.wall + 1}</span><small>${wallH(S.wall)} م${max ? ' · أعلى ارتفاع' : ' · الجاي ' + wallH(S.wall + 1) + ' م'}${B.wallDmg ? ` · <span style="color:#ff7a66">مكسور ${B.wallDmg} م</span>` : ''}</small><div class="bar"><i style="width:${S.wall / WALL_MAX * 100}%"></i></div></div>${max ? '<button class="buy max">MAX</button>' : btn('w', fmt(wc), 'تعلية', S.cash >= wc, 'hold')}</div>`;
+  h += `<div class="row">${ic(icon('wall', '▦'), '#86725a')}<div class="mid"><b>السور</b> <span class="lv">مستوى ${S.wall + 1}</span><small>${wallH(S.wall)} م${max ? ' · أعلى ارتفاع' : ' · الجاي ' + wallH(S.wall + 1) + ' م'}${B.wallDmg ? ` · <span style="color:#ff7a66">مكسور ${B.wallDmg} م</span>` : ''}</small><div class="bar"><i style="width:${S.wall / WALL_MAX * 100}%"></i></div></div>${max ? '<button class="buy max">كامل</button>' : btn('w', fmt(wc), 'تعلية', S.cash >= wc, 'hold')}</div>`;
   const nx = Object.entries(UNLOCK).filter(([, l]) => l > S.best).sort((a, b) => a[1] - b[1])[0];
   const NAMES = { skills: 'القابليات', chests: 'الصناديق', tasks: 'المهام اليومية', perks: 'مهارات الجنود', auto: 'القابليات التلقائية', prestige: 'النفير', commander: 'القائد', events: 'الأحداث', weapons: 'أسلحة السور', sk2: 'مكان قابلية ثاني', sk3: 'مكان قابلية ثالث' };
   if (nx) h += `<p class="hint">الجاي: <b>${NAMES[nx[0]]}</b> تنفتح بالمرحلة ${nx[1]}</p>`;
@@ -137,7 +140,7 @@ function skillsTab() {
     const need = skNeed(k.lv), eqd = S.skEq.indexOf(id);
     let bs = '';
     for (let i = 0; i < skSlots(S); i++) bs += `<button class="mini${eqd === i ? ' on' : ''}" data-act="eq:${i}:${id}">${i + 1}</button>`;
-    h += `<div class="row">${ic(icon(id, sk.n[0]), sk.c)}<div class="mid"><b>${sk.n}</b><span class="lv">Lv.${k.lv}</span><small>${sk.d} · كل ${Math.round(skCd(S, null, id))} ثانية · قوة ×${skLvM(k.lv).toFixed(2)}</small>${k.lv < SK_MAX ? `<div class="bar"><i style="width:${k.n / need * 100}%"></i></div><small>${k.n}/${need} بطاقة للمستوى الجاي</small>` : '<small>أعلى مستوى</small>'}</div><div class="minis">${bs}</div></div>`;
+    h += `<div class="row">${ic(icon(id, sk.n[0]), sk.c)}<div class="mid"><b>${sk.n}</b> <span class="lv">مستوى ${k.lv}</span><small>${sk.d} · كل ${Math.round(skCd(S, null, id))} ثانية · قوة ×${skLvM(k.lv).toFixed(2)}</small>${k.lv < SK_MAX ? `<div class="bar"><i style="width:${k.n / need * 100}%"></i></div><small>${k.n}/${need} بطاقة للمستوى الجاي</small>` : '<small>أعلى مستوى</small>'}</div><div class="minis">${bs}</div></div>`;
   }
   return h;
 }
@@ -153,19 +156,19 @@ function chestsTab() {
   h += `<div class="sec">بطاقات الجنود</div><div class="grid">`;
   for (const t of TYPES) {
     const c = S.cards[t] || { lv: 0, n: 0 };
-    h += `<div class="card">${ic(icon(t, UT[t].n[0]), UT[t].c)}<b>${UT[t].n}</b><small>Lv.${c.lv} · +${c.lv * 10}%</small><div class="bar"><i style="width:${c.n / cardNeed(c.lv) * 100}%"></i></div><small>${c.n}/${cardNeed(c.lv)}</small></div>`;
+    h += `<div class="card">${ic(icon(t, UT[t].n[0]), UT[t].c)}<b>${UT[t].n}</b><small>مستوى ${c.lv} · +${c.lv * 10}%</small><div class="bar"><i style="width:${c.n / cardNeed(c.lv) * 100}%"></i></div><small>${c.n}/${cardNeed(c.lv)}</small></div>`;
   }
   return h + '</div>';
 }
 function fortTab() {
   let h = `<div class="sec">القائد</div>`;
   const cc = cmdCost(S);
-  h += `<div class="row">${ic(icon('cmd', 'ق'), '#b02020')}<div class="mid"><b>القائد</b><span class="lv">Lv.${S.cmd}</span><small>يرمي بـ ${Math.round(cmdShare(S) * 100)}% من قوة الجيش (${fmt(armyDps(S) * cmdShare(S))} ضرر/ث). اضغط على الساحة حتى يرمي هناك.</small></div>${S.cmd >= CMD_MAX ? '<button class="buy max">MAX</button>' : btn('cmd', cc + ' ◆', 'ترقية', S.gems >= cc)}</div>`;
+  h += `<div class="row">${ic(icon('cmd', 'ق'), '#b02020')}<div class="mid"><b>القائد</b> <span class="lv">مستوى ${S.cmd}</span><small>يرمي بـ ${Math.round(cmdShare(S) * 100)}% من قوة الجيش (${fmt(armyDps(S) * cmdShare(S))} ضرر/ث). اضغط على الساحة حتى يرمي هناك.</small></div>${S.cmd >= CMD_MAX ? '<button class="buy max">كامل</button>' : btn('cmd', cc + ' ◆', 'ترقية', S.gems >= cc)}</div>`;
   h += `<div class="sec">أسلحة السور</div>`;
   if (!unlocked(S, 'weapons')) return h + `<p class="hint">تنفتح بالمرحلة ${UNLOCK.weapons}</p>`;
   for (const id of WWIDS) {
     const w = S.ww[id] || { lv: 0, n: 0 }, d = WW[id];
-    h += `<div class="row${w.lv ? '' : ' dim'}">${ic(icon(id, d.n[0]), d.c)}<div class="mid"><b>${d.n}</b><span class="lv">Lv.${w.lv}</span><small>${d.d}</small>${w.lv < WW_MAX ? `<div class="bar"><i style="width:${w.n / wwNeed(w.lv) * 100}%"></i></div><small>${w.n}/${wwNeed(w.lv)} قطعة</small>` : '<small>أعلى مستوى</small>'}</div></div>`;
+    h += `<div class="row${w.lv ? '' : ' dim'}">${ic(icon(id, d.n[0]), d.c)}<div class="mid"><b>${d.n}</b> <span class="lv">مستوى ${w.lv}</span><small>${d.d}</small>${w.lv < WW_MAX ? `<div class="bar"><i style="width:${w.n / wwNeed(w.lv) * 100}%"></i></div><small>${w.n}/${wwNeed(w.lv)} قطعة</small>` : '<small>أعلى مستوى</small>'}</div></div>`;
   }
   return h + `<p class="hint">القطع تطلع من صندوق التحصين</p>`;
 }
@@ -176,7 +179,7 @@ function prTab() {
   h += `</div>`;
   for (const k of PRIDS) {
     const p = PR[k], lv = prM(S, k), cost = prCost(S, k), max = lv >= p.max;
-    h += `<div class="row">${ic(icon('pr_' + k, '✪'), '#c09030')}<div class="mid"><b>${p.n}</b><span class="lv">${lv}/${p.max}</span><small>${p.d}</small></div>${max ? '<button class="buy max">MAX</button>' : btn('pr:' + k, cost + ' ✪', 'شراء', S.medals >= cost)}</div>`;
+    h += `<div class="row">${ic(icon('pr_' + k, '✪'), '#c09030')}<div class="mid"><b>${p.n}</b> <span class="lv">${lv}/${p.max}</span><small>${p.d}</small></div>${max ? '<button class="buy max">كامل</button>' : btn('pr:' + k, cost + ' ✪', 'شراء', S.medals >= cost)}</div>`;
   }
   return h;
 }
@@ -193,7 +196,7 @@ function evTab() {
   for (const ev of ['endless', 'mega', 'fac']) {
     const E = EVENTS[ev], st = S.ev[ev];
     const extra = ev === 'endless' ? `أحسن موجة: ${st.best}` : ev === 'mega' ? `العملاق ${st.n + 1} · صحته ${st.max ? (st.hp / st.max * 100).toFixed(1) + '%' : '100%'}` : `الإنتاج: ${fmt(st.prod)} · ${fmt(facRate(st))}/ث`;
-    h += `<div class="evc" style="--c:${E.c}">${ic(icon('ev_' + ev, ''), E.c)}<b>${E.n}</b><span class="lv">النقاط ${st.pts}</span><small>${E.d}</small><small>${extra}</small>${tierRow(ev)}<button class="go" data-act="${ev === 'fac' ? 'facview' : 'play:' + ev}">${ev === 'fac' ? 'افتح الورشة' : 'العب'}</button></div>`;
+    h += `<div class="evc" style="--c:${E.c}">${ic(icon('ev_' + ev, ''), E.c)}<b>${E.n}</b> <span class="lv">النقاط ${st.pts}</span><small>${E.d}</small><small>${extra}</small>${tierRow(ev)}<button class="go" data-act="${ev === 'fac' ? 'facview' : 'play:' + ev}">${ev === 'fac' ? 'افتح الورشة' : 'العب'}</button></div>`;
   }
   return h;
 }
@@ -202,7 +205,7 @@ function facView() {
   let h = `<button class="buy alt back" data-act="evback">رجوع</button><div class="prbox"><div class="big">⚙ ${fmt(F.prod)}</div><p>${fmt(facRate(F))} بالثانية · مضاعف ×${F.mult.toFixed(2)} · النقاط ${F.pts}</p></div>`;
   LINES.forEach((L, i) => {
     const lv = F.lines[i], c = lineCost(i, lv), ok = i === 0 || F.lines[i - 1] > 0;
-    h += `<div class="row${ok ? '' : ' dim'}">${ic(icon('gear', '⚙'), '#3a8a6a')}<div class="mid"><b>${L.n}</b><span class="lv">Lv.${lv}</span><small>${fmt(lineOut(F, i))}/ث · المضاعفة الجاية بالمستوى ${(Math.floor(lv / 25) + 1) * 25}</small><div class="bar"><i style="width:${lv % 25 / 25 * 100}%"></i></div></div>${ok ? btn('fac:' + i, fmt(c), 'ترقية', F.prod >= c, 'hold') : ''}</div>`;
+    h += `<div class="row${ok ? '' : ' dim'}">${ic(icon('gear', '⚙'), '#3a8a6a')}<div class="mid"><b>${L.n}</b> <span class="lv">مستوى ${lv}</span><small>${fmt(lineOut(F, i))}/ث · المضاعفة الجاية بالمستوى ${(Math.floor(lv / 25) + 1) * 25}</small><div class="bar"><i style="width:${lv % 25 / 25 * 100}%"></i></div></div>${ok ? btn('fac:' + i, fmt(c), 'ترقية', F.prod >= c, 'hold') : ''}</div>`;
   });
   const rm = retoolMult(F);
   h += `<div class="row">${ic(icon('refresh', '↻'), '#c09030')}<div class="mid"><b>تطوير الورشة</b><small>يرجّع الخطوط للصفر ويخلي المضاعف ×${rm.toFixed(2)} (يحتاج 100K إنتاج كلي وزيادة 20%)</small></div>${btn('retool', 'طوّر', '', F.total >= 1e5 && rm >= F.mult * 1.2)}</div>`;
@@ -221,13 +224,14 @@ function tasksTab() {
     const got = S.ach[a.id] || 0, v = achVal(S, a);
     if (got >= 5) { h += `<div class="row dim">${ic(icon('gem', '◆'), '#6ad0ff')}<div class="mid"><b>${a.n} · ${ACH_RANK[4]}</b><small>مكتمل</small></div></div>`; continue; }
     const goal = a.t[got];
-    h += `<div class="row">${ic(icon('trophy', '★'), ['#b07040', '#c0c0c8', '#e0b040', '#a0e0e0', '#6ad0ff'][got])}<div class="mid"><b>${a.n}</b><span class="lv">${got ? ACH_RANK[got - 1] : ''}</span><small>${a.d}: ${fmt(Math.min(v, goal))}/${fmt(goal)}</small><div class="bar"><i style="width:${Math.min(1, v / goal) * 100}%"></i></div></div>${btn('ach:' + a.id, ACH_REW[got] + ' ◆', 'استلم', v >= goal)}</div>`;
+    h += `<div class="row">${ic(icon('trophy', '★'), ['#b07040', '#c0c0c8', '#e0b040', '#a0e0e0', '#6ad0ff'][got])}<div class="mid"><b>${a.n}</b> <span class="lv">${got ? ACH_RANK[got - 1] : ''}</span><small>${a.d}: ${fmt(Math.min(v, goal))}/${fmt(goal)}</small><div class="bar"><i style="width:${Math.min(1, v / goal) * 100}%"></i></div></div>${btn('ach:' + a.id, ACH_REW[got] + ' ◆', 'استلم', v >= goal)}</div>`;
   }
   return h;
 }
 const panel = $('#panel');
-let panelHTML = '';
+let panelHTML = '', press = null; // press: the panel button under the finger
 function drawPanel() {
+  if (press && !press.held) return; // keep the touched button in the page until the finger lifts
   const h = { army: armyTab, skills: skillsTab, chests: chestsTab, fort: fortTab, pr: prTab, ev: evTab, tasks: tasksTab }[tab]();
   if (h !== panelHTML) { panelHTML = h; panel.innerHTML = h; }
   drawTabs();
@@ -260,18 +264,23 @@ function act(a) {
   if (ok) { save(); drawPanel(); hud(); }
   return ok;
 }
-let holdT = 0;
+// A button acts when the finger lifts without moving, so scrolling that starts on a button buys nothing.
+const stopPress = () => { if (press) clearTimeout(press.t); press = null; };
+const moved = e => Math.hypot(e.clientX - press.x, e.clientY - press.y) > 10;
 panel.addEventListener('pointerdown', e => {
-  const b = e.target.closest('[data-act]'); if (!b || b.classList.contains('off')) { if (b) act(b.dataset.act); return; }
-  const a = b.dataset.act;
-  act(a);
-  if (!b.classList.contains('hold')) return;
-  const again = d => { holdT = setTimeout(() => { if (act(a)) again(Math.max(45, d * .82)); }, d); };
+  stopPress();
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const p = press = { a: b.dataset.act, x: e.clientX, y: e.clientY, held: false, t: 0 };
+  if (b.classList.contains('off') || !b.classList.contains('hold')) return;
+  const again = d => { p.t = setTimeout(() => { p.held = true; if (press === p && act(p.a)) again(Math.max(45, d * .82)); }, d); };
   again(380);
 });
-const stopHold = () => { clearTimeout(holdT); };
-addEventListener('pointerup', stopHold); addEventListener('pointercancel', stopHold);
-panel.addEventListener('scroll', stopHold);
+addEventListener('pointermove', e => { if (press && moved(e)) stopPress(); });
+addEventListener('pointerup', e => { const p = press, tap = p && !p.held && !moved(e); stopPress(); if (tap) act(p.a); });
+addEventListener('pointercancel', stopPress);
+panel.addEventListener('scroll', stopPress);
+// no click after the tap: it could land on a popup the tap has just opened
+panel.addEventListener('touchend', e => { if (e.cancelable) e.preventDefault(); });
 
 // battlefield taps: catch the supply crate, otherwise aim
 cv.addEventListener('pointerdown', e => {
@@ -409,7 +418,15 @@ function onEnd() {
   B.phase = 'done';
 }
 
-$('#spd').onclick = () => { speed = speed >= 4 ? 1 : speed * 2; $('#spd').textContent = 'x' + speed; $('#spd').classList.toggle('on', speed > 1); };
+function setSpeed(n) {
+  speed = [1, 2, 4].includes(n) ? n : 1;
+  try { localStorage.setItem('mitras.spd', speed); } catch {}
+  $('#spd').textContent = 'x' + speed; $('#spd').classList.toggle('on', speed > 1);
+}
+$('#spd').onclick = () => setSpeed(speed * 2);
+try { setSpeed(+localStorage.getItem('mitras.spd')); } catch {}
+$('#pause').innerHTML = icon('pause', 'II');
+$('#pause').onclick = () => overlay('<h2>إيقاف مؤقت</h2><button data-close="1">كمّل</button>');
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
 
 // ---------------- loop ----------------
