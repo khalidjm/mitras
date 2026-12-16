@@ -1,7 +1,7 @@
-// Screen check: battlefield scale, cut or overlapping text, skill icon contrast, page errors. Usage: node sim/screens.mjs
+// Screen check: battlefield scale, cut or overlapping text, skill icon contrast, page errors; then saving, time away, events and the offline copy. Usage: node sim/screens.mjs
 // Uses the Playwright that ships with the teardown skill; set PLAYWRIGHT_FROM to another package.json to use a different copy.
 import { createRequire } from 'module';
-import fs from 'fs'; import os from 'os'; import path from 'path'; import { fileURLToPath } from 'url';
+import vm from 'vm'; import fs from 'fs'; import os from 'os'; import path from 'path'; import { fileURLToPath } from 'url';
 const { chromium } = createRequire(process.env.PLAYWRIGHT_FROM || os.homedir() + '/.claude/skills/teardown/package.json')('playwright');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 let failed = 0;
@@ -66,6 +66,69 @@ for (const [w, h] of [[440, 956], [390, 844], [375, 667], [844, 390], [667, 375]
   const { cx, p, errors } = await open(390, 844, () => { delete CanvasRenderingContext2D.prototype.roundRect; });
   check(!errors.length, 'draws without roundRect ' + (errors[0] || ''));
   await cx.close();
+}
+{ // saving, time away and leaving events
+  const { cx, p, errors } = await open(390, 844);
+  p.on('dialog', d => d.accept());
+  const reset = () => p.evaluate(() => { ov.className = ''; queue.length = 0; paused = false; S.level = S.best = 70; S.login.pending = 0; S.ev.endless.pts = 0; startLevel(); });
+  const endless = over => p.evaluate(over => { B = newEndless(S); B.pts = 60; endPending = false; if (over) B.lives = 0; }, over);
+  const pts = () => p.evaluate(() => S.ev.endless.pts);
+
+  await reset();
+  const away = await p.evaluate(async () => {
+    S.cps = 100; S.cash = 0; save(); paused = true;
+    const real = Date.now, gems = S.gems; Date.now = () => real() + 30 * 3600e3;
+    await new Promise(r => setTimeout(r, 6500));
+    const r = { cash: S.cash, gems: S.gems - gems, popups: ov.classList.contains('on') + queue.length };
+    Date.now = real; S.lastT = real(); return r;
+  });
+  check(away.cash === 108000 && away.gems >= 10 && away.popups === 2, 'back from the background: pay once and daily reward ' + JSON.stringify(away));
+
+  await reset(); await endless(); await p.evaluate(() => startEvent('mega'));
+  check(await pts() === 60, 'starting another event keeps the points');
+  await reset(); await endless(); await p.evaluate(() => { confirmPrestige(); document.querySelector('[data-do=prestige]').click(); });
+  check(await pts() === 60 && await p.evaluate(() => B.mode === 'camp'), 'prestige during an event keeps the points');
+  await reset(); await endless(true); await p.waitForTimeout(150); await p.evaluate(() => { if (B.phase !== 'lost') throw Error('not in the gap'); quitEvent(); }); await p.waitForTimeout(800);
+  check(await pts() === 60, 'leaving right after the end counts once');
+  await reset(); await p.evaluate(() => { B.lives = 0; }); await p.waitForTimeout(150); await p.evaluate(() => startEvent('endless')); await p.waitForTimeout(800);
+  check(await p.evaluate(() => B.mode === 'camp' && S.level < 70), 'a finished level is counted before an event can start');
+
+  await reset();
+  const week = await p.evaluate(async () => {
+    startEvent('mega'); B.megaDmg = S.ev.mega.max * .1; const old = S.ev.week, real = Date.now; Date.now = () => real() + 8 * 864e5; S.lastT = Date.now();
+    await new Promise(r => setTimeout(r, 1500));
+    const got = endEvent(S, B).pts, kept = S.ev.week === old; startLevel(); await new Promise(r => setTimeout(r, 1500)); Date.now = real;
+    return { got, kept, moved: S.ev.week > old };
+  });
+  check(week.got >= 10 && week.kept && week.moved, 'a new week waits for the running event ' + JSON.stringify(week));
+
+  const rules = await p.evaluate(() => {
+    const bad = f => { const o = JSON.parse(JSON.stringify(newState())); f(o); return parseSave(JSON.stringify(o).replace(/</g, '\\u003c')) === null; };
+    const T = newState(); ensureWeek(T, Date.now() - 3 * 864e5); T.ev.week = weekId(Date.now()); T.best = 70; grantUnlocks(T); facTick(T, Date.now());
+    const X = newEndless(T); X.buffs.cool = 1; let coffee = false;
+    const seen = []; for (const id of SKIDS) { T.sk[id] = { lv: 1, n: 0 }; equipSkill(T, 0, id); if (castSkill(T, X, id)) seen.push(id); }
+    for (let i = 0; i < 200; i++) coffee ||= endlessPicks(X).some(q => q.id === 'cool');
+    return { good: !bad(() => {}), html: bad(o => { o.chests.unit = '<img src=x>'; }), perk: bad(o => { o.slots[0].perks = ['zzz']; }), skill: bad(o => { o.skEq[0] = 'zzz'; }), offer: bad(o => { o.offer = { k: 1, a: 'zzz' }; }), shop: T.ev.fac.pts < 5, coffee: !coffee, swap: !seen.length };
+  });
+  for (const k in rules) check(rules[k], 'rule: ' + k);
+
+  const q = await cx.newPage(); // same storage as p
+  await q.route('**/*', r => { const u = new URL(r.request().url()); r.fulfill({ path: path.join(ROOT, u.pathname === '/' ? 'index.html' : u.pathname) }); });
+  await q.goto('http://game.test/'); await q.waitForTimeout(300);
+  await q.evaluate(() => { S.level = 77; save(); }); await p.evaluate(() => { S.level = 5; save(); });
+  check(await q.evaluate(() => JSON.parse(localStorage.getItem(SAVE)).level) === 77 && await p.evaluate(() => stopped && !!document.querySelector('[data-do=reload]')), 'an older open copy stops and does not overwrite');
+  check(!errors.length, 'no errors in these ' + (errors[0] || ''));
+  await cx.close();
+}
+
+{ // the offline copy: a server error must neither replace it nor be shown
+  const on = {}, puts = []; let status = 503;
+  const self = { location: { origin: 'http://g' }, addEventListener: (k, f) => { on[k] = f; } };
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8'), { self, URL, Request, fetch: async () => new Response('net', { status }), caches: { open: async () => ({ put: (k, r) => puts.push(r.status) }), match: async () => new Response('cached') } });
+  const go = async () => { let r; on.fetch({ request: { method: 'GET', mode: 'navigate', url: 'http://g/' }, respondWith: x => { r = x; } }); const t = await (await r).text(); await new Promise(f => setTimeout(f)); return t; };
+  check(await go() === 'cached' && !puts.length, 'server error: the saved copy opens and stays');
+  status = 200;
+  check(await go() === 'net' && puts.length === 1, 'good answer: shown and saved');
 }
 await b.close();
 console.log(failed ? failed + ' failed' : 'all passed');

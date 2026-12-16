@@ -1,6 +1,6 @@
 // Offline cache. Whenever any file changes, bump V here and every ?v= in index.html to the same number:
 // the new page then never runs with scripts from the old cache.
-const V = 35, VERSION = 'mitras-v' + V;
+const V = 36, VERSION = 'mitras-v' + V;
 const FILES = ['./', './index.html', ...['core', 'icons', 'audio', 'render', 'ui'].map(f => `./js/${f}.js?v=${V}`), './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -22,10 +22,10 @@ self.addEventListener('fetch', e => {
 
   if (url.origin !== self.location.origin) return;
 
-  // The page itself: try the network first so updates arrive, fall back to the cache offline.
-  if (req.mode === 'navigate') {
+  // The page itself: try the network first so updates arrive; offline or on a server error use the cached copy.
+  if (req.mode === 'navigate' && /\/(index\.html)?$/.test(url.pathname)) {
     e.respondWith(
-      fetch(req.url, { cache: 'no-cache' }).then(r => { const copy = r.clone(); caches.open(VERSION).then(c => c.put('./index.html', copy)); return r; })
+      fetch(req.url, { cache: 'no-cache' }).then(r => { if (!r.ok) throw r.status; const copy = r.clone(); caches.open(VERSION).then(c => c.put('./index.html', copy)); return r; })
         .catch(() => caches.match('./index.html').then(r => r || caches.match('./')))
     );
     return;

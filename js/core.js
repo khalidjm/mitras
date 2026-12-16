@@ -185,9 +185,10 @@ function migrate(o) {
 // A backup file picked by the player: null unless it is a save this game can really run.
 function parseSave(text) {
   try {
-    if (text.includes('<')) return null; // saved text ends up in the page's HTML
-    const o = JSON.parse(text);
+    const o = JSON.parse(text), known = (p, T) => !p || (T[p.a] && (!p.b || T[p.b]));
+    if (JSON.stringify(o).includes('<')) return null; // saved text ends up in the page's HTML; checked after parsing because \u003c is also a <
     if (!(o.level >= 1 && o.level < 1e5) || o.slots.length !== 5 || !o.slots[0] || o.slots.some(s => s && !UT[s.t])) return null;
+    if (o.slots.some(s => s && (s.perks || []).some(p => !PERKS[p])) || (o.skEq || []).some(id => id && !SK[id]) || !known(o.offer, UT) || !known(o.perkOffer, PERKS)) return null;
     const S = migrate(o);
     if (![S.cash, S.gems, S.medals, S.wall, S.heat, armyDps(S)].every(Number.isFinite)) return null;
     step(S, newBattle(S), .05);
@@ -205,7 +206,7 @@ function grantUnlocks(S) {
   if (unlocked(S, 'chests') && !S.tut.chest) { S.tut.chest = 1; S.chests.unit++; out.push('chests'); }
   if (unlocked(S, 'commander') && !S.cmd) { S.cmd = 1; out.push('commander'); }
   if (unlocked(S, 'weapons') && !wwLv(S, 'stakes')) { S.ww.stakes = { lv: 1, n: 0 }; out.push('weapons'); }
-  for (const k of ['perks', 'auto', 'prestige', 'events', 'tasks', 'sk2', 'sk3']) if (unlocked(S, k) && !S.tut['u_' + k]) { S.tut['u_' + k] = 1; out.push(k); }
+  for (const k of ['perks', 'auto', 'prestige', 'events', 'tasks', 'sk2', 'sk3']) if (unlocked(S, k) && !S.tut['u_' + k]) { S.tut['u_' + k] = 1; out.push(k); if (k === 'events' && S.ev) S.ev.fac.last = Date.now(); } // the workshop earns nothing for the time it was locked
   return out;
 }
 
@@ -433,7 +434,7 @@ function ensureWeek(S, now) {
   S.ev = {
     week: w,
     endless: { pts: 0, best: 0, claimed: 0 },
-    mega: { pts: 0, hp: 0, max: 0, n: 0, claimed: 0, dealt: 0 },
+    mega: { pts: 0, hp: 0, max: 0, n: 0, claimed: 0 },
     fac: { pts: 0, claimed: 0, prod: 0, total: 0, lines: [1, 0, 0, 0, 0], mult: 1, last: now },
   };
   return true;
@@ -481,6 +482,7 @@ const ENDLESS_PICKS = [
   { id: 'cool', n: 'قهوة', d: 'القابليات أسرع 25%' },
   { id: 'crit', n: 'قنّاصة الليل', d: '+10% ضربة ×3' },
 ];
+const endlessPicks = B => ENDLESS_PICKS.filter(p => !(p.id === 'cool' && B.buffs.cool)).sort(() => Math.random() - .5).slice(0, 3); // a second coffee would add nothing
 
 // ---------------- battle ----------------
 // Danger: an easy win makes the next level's zombies tougher, a costly one eases them, so a strong army
@@ -520,7 +522,7 @@ function baseBattle(S, info, lives) {
     cmdAcc: 0, stakeAcc: 0, catT: 3, droneAcc: 0, blasts: [], wave: 0, pts: 0, megaDmg: 0, heat: info.mode !== 'camp' ? 1 : info.boss ? S.heat ** HEAT.boss : S.heat, rush: 0, lull: 0, peak: 0, perfect: true, dps: armyDps(S),
   };
 }
-function initCooldowns(S, B) { for (const id of S.skEq) if (id) B.cd[id] = skCd(S, B, id) / 2; }
+function initCooldowns(S, B) { for (const id of SKIDS) B.cd[id] = skCd(S, B, id) / 2; } // all of them, so swapping skills mid-battle skips no wait
 function newBattle(S) {
   const info = levelInfo(S.level), B = baseBattle(S, info, maxLives(S));
   if (info.giants) B.giantAt.push(Math.floor(info.N * .6));
@@ -934,7 +936,7 @@ function step(S, B, dt) {
     if (B.endT > .6) {
       if (B.mode === 'endless') {
         B.pts += B.wave * 2; // doubled with the steeper curve so a run pays about the same
-        if (B.wave % 5 === 0) { const p = ENDLESS_PICKS.slice().sort(() => Math.random() - .5).slice(0, 3); B.picks = p; B.phase = 'pick'; B.ev.push('pick'); }
+        if (B.wave % 5 === 0) { B.picks = endlessPicks(B); B.phase = 'pick'; B.ev.push('pick'); }
         else { nextWave(B, S); B.ev.push('wave'); }
       } else B.phase = 'won';
     }
@@ -991,7 +993,7 @@ function endEvent(S, B) {
   const M = S.ev.mega;
   const pct = Math.min(M.hp, B.megaDmg) / M.max * 100;
   let pts = Math.floor(pct + 1e-9);
-  M.hp = Math.max(0, M.hp - B.megaDmg); M.dealt += B.megaDmg;
+  M.hp = Math.max(0, M.hp - B.megaDmg);
   let felled = false;
   if (M.hp <= 0) { felled = true; pts += 25; M.n++; track(S, 'giants'); }
   M.pts += pts;

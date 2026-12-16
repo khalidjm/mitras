@@ -3,7 +3,29 @@ const SAVE = 'mitras.save.v1';
 let S;
 try { S = migrate(JSON.parse(localStorage.getItem(SAVE))); } catch { S = newState(); }
 let B = newBattle(S), speed = 1, paused = false, lastSave = 0, tab = 'army', evView = '';
-const save = () => { S.lastT = Date.now(); try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch {} };
+const ME = Date.now() + '-' + Math.random(); // this open copy of the game: only the newest one may save
+let stopped = false;
+try { localStorage.setItem('mitras.open', ME); } catch {}
+// Time away is paid here, just before lastT moves on, so it counts after a fresh start and after a return from the background alike.
+function save() {
+  if (stopped) return;
+  let open; try { open = localStorage.getItem('mitras.open'); } catch {}
+  if (open && open !== ME) { stopCopy(); return; }
+  const t = Date.now(), off = offlineGain(S, t);
+  S.lastT = t;
+  if (off && off.cash > 0) { S.cash += off.cash; overlay(`<h2 class="win">رجعت!</h2><p>جنودك ظلّوا يحرسون ${hms(off.use)}</p><div class="big">+${fmt(off.cash)} ●</div><button data-close="1">تمام</button>`); }
+  try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch {}
+}
+function stopCopy() {
+  stopped = true; queue.length = 0; ov.classList.remove('on');
+  overlay('<h2>اللعبة انفتحت بمكان ثاني</h2><p>وقفت هنا حتى ما يضيع تقدمك.</p><button data-do="reload">كمّل هنا</button>');
+}
+function dailyReward() {
+  if (!S.login.pending) return;
+  const r = claimLogin(S);
+  overlay(`<h2 class="win">مكافأة اليوم ${r.day}</h2><p>سلسلة دخولك: ${S.login.streak} يوم</p><div class="big">+${r.g} ◆</div>${r.chest ? '<p>+ صندوق قابليات!</p>' : ''}<button data-close="1">استلم</button>`);
+  save();
+}
 const fmt = n => {
   if (n < 1000) return n < 10 && n % 1 ? n.toFixed(1) : Math.floor(n) + '';
   const u = ['K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
@@ -77,7 +99,7 @@ const TABS = [
   { id: 'tasks', n: 'المهام', i: '✓', lock: 'tasks' },
 ];
 function badge(id) {
-  if (id === 'tasks') return TASKS.some(t => !S.daily.claimed[t.id] && (S.daily.prog[t.id] || 0) >= t.goal) || ACH.some(a => (S.ach[a.id] || 0) < 5 && achVal(S, a) >= a.t[S.ach[a.id] || 0]) || S.login.pending;
+  if (id === 'tasks') return TASKS.some(t => !S.daily.claimed[t.id] && (S.daily.prog[t.id] || 0) >= t.goal) || ACH.some(a => (S.ach[a.id] || 0) < 5 && achVal(S, a) >= a.t[S.ach[a.id] || 0]);
   if (id === 'chests') return S.chests.unit + S.chests.skill + S.chests.wall > 0 || Date.now() >= S.freeT;
   if (id === 'ev') return S.ev && ['endless', 'mega', 'fac'].some(k => S.ev[k].claimed < TIERS.length && S.ev[k].pts >= TIERS[S.ev[k].claimed]);
   if (id === 'army') return !!S.offer || !!nextPerkOffer(S);
@@ -190,9 +212,9 @@ function tierRow(ev) {
   return `<div class="bar"><i style="width:${Math.min(1, E.pts / next) * 100}%"></i></div><small>المستوى ${i + 1}/10: ${Math.min(E.pts, next)}/${next} ← ${rew}</small>` + (E.pts >= next ? btn('claim:' + ev, 'استلم', '', true) : '');
 }
 function evTab() {
-  const left = (weekId(Date.now()) + 1) * 7 * 864e5 - 3 * 864e5 - Date.now();
+  const left = (S.ev.week + 1) * 7 * 864e5 - 3 * 864e5 - Date.now();
   if (evView === 'fac') return facView();
-  let h = `<p class="hint">الأحداث تتجدد كل أسبوع · باقي ${hms(left / 1000)}</p>`;
+  let h = `<p class="hint">الأحداث تتجدد كل أسبوع · باقي ${hms(Math.max(0, left / 1000))}</p>`;
   for (const ev of ['endless', 'mega', 'fac']) {
     const E = EVENTS[ev], st = S.ev[ev];
     const extra = ev === 'endless' ? `أحسن موجة: ${st.best}` : ev === 'mega' ? `العملاق ${st.n + 1} · صحته ${st.max ? (st.hp / st.max * 100).toFixed(1) + '%' : '100%'}` : `الإنتاج: ${fmt(st.prod)} · ${fmt(facRate(st))}/ث`;
@@ -342,7 +364,8 @@ ov.addEventListener('click', e => {
   else if (t.dataset.perk) { pickPerk(S, t.dataset.perk); sfx('pick'); save(); closeOv(); setTimeout(showPerk, 50); }
   else if (t.dataset.go) { closeOv(); startLevel(); }
   else if (t.dataset.ep) { pickEndless(S, B, t.dataset.ep); sfx('pick'); closeOv(); banner('الموجة ' + B.wave); }
-  else if (t.dataset.do === 'prestige') { const g = doPrestige(S); save(); closeOv(); sfx('win', true); banner(`+${g} ✪`); startLevel(); }
+  else if (t.dataset.do === 'reload') location.reload();
+  else if (t.dataset.do === 'prestige') { if (ending()) return; bankEvent(); const g = doPrestige(S); save(); closeOv(); sfx('win', true); banner(`+${g} ✪`); startLevel(); }
   else if (t.dataset.do === 'export') exportSave();
   else if (t.dataset.do === 'import') $('#saveFile').click();
   else if (t.dataset.close) closeOv();
@@ -372,7 +395,7 @@ ov.addEventListener('change', async e => {
   e.target.value = ''; // so the same file can be picked again
   if (!N) { alert('هذا مو ملف حفظ مال المتراس. تقدمك ما تغيّر.'); return; }
   if (!confirm(`النسخة: ${at(N)}${N.lastT ? ` (انحفظت ${new Date(N.lastT).toLocaleString('ar-IQ-u-nu-latn', { day: 'numeric', month: 'numeric', hour: 'numeric', minute: '2-digit' })})` : ''}\nتقدمك الحالي: ${at(S)}\n${N.level < S.level ? 'انتبه: مرحلة النسخة أقل من مرحلتك الحالية!\n' : ''}تستبدل الحالي بالنسخة؟`)) return;
-  S = N; save(); location.reload();
+  S = N; S.lastT = 0; save(); location.reload(); // lastT 0: no pay for the time since the backup was made
 });
 
 // ---------------- battles ----------------
@@ -383,15 +406,19 @@ function startLevel() {
   banner(i.cityBoss ? 'زعيم المدينة!' : i.boss ? 'موجة الزعيم' : i.i === 1 ? ci.name : `${i.c}-${i.i}`);
   save();
 }
+const ending = () => B.phase === 'won' || B.phase === 'lost'; // the half second before onEnd counts the result
+function bankEvent() { if (B.mode !== 'camp' && B.phase !== 'done') { endEvent(S, B); B.phase = 'done'; save(); } } // leaving an event keeps its points
 function startEvent(ev) {
-  if (B.mode === 'camp' && B.killed > 0 && !confirm('تطلع من المرحلة الحالية؟ ترجعلها من البداية بعدين.')) return;
+  if (ending()) return;
+  if (B.phase === 'play' && (B.mode !== 'camp' || B.killed > 0) && !confirm(B.mode === 'camp' ? 'تطلع من المرحلة الحالية؟ ترجعلها من البداية بعدين.' : 'تطلع من الحدث الحالي؟ تاخذ النقاط اللي جمعتها لحد هسه.')) return;
+  bankEvent(); ensureWeek(S, Date.now());
   B = ev === 'endless' ? newEndless(S) : newMega(S); endPending = false;
   banner(ev === 'endless' ? 'الموجة 1' : 'العملاق قادم!'); sfx('boss');
   tab = 'army'; panelHTML = ''; drawPanel();
 }
 $('#quit').addEventListener('pointerdown', () => setTimeout(quitEvent)); // on touch: a click can be lost on iPhone
 function quitEvent() { // leave an event battle early, keeping the points earned so far
-  if (B.mode === 'camp' || B.phase === 'done') return;
+  if (B.mode === 'camp' || B.phase === 'done' || ending()) return;
   if (!confirm('تنسحب؟ تاخذ النقاط اللي جمعتها لحد هسه.')) return;
   closeOv(); B.quit = 1; B.phase = 'lost'; onEnd();
 };
@@ -460,8 +487,8 @@ function loop(now) {
   if ((slowT += real) > 1) {
     slowT = 0;
     const t = Date.now();
-    ensureDay(S, t);
-    if (ensureWeek(S, t)) save();
+    ensureDay(S, t); dailyReward();
+    if (B.mode === 'camp' && ensureWeek(S, t)) save(); // not under a running event: its points belong to the old week
     if (unlocked(S, 'events')) facTick(S, t);
   }
   if (bannerT > 0 && (bannerT -= real) <= 0) $('#banner').classList.remove('on');
@@ -478,13 +505,12 @@ function fitScreen() {
 addEventListener("resize", fitScreen);
 addEventListener("scroll", () => scrollY && scrollTo(0, 0)); // the full-height page is taller than iOS's viewport: keep it pinned
 fitScreen();
-const t0 = Date.now(), off = offlineGain(S, t0);
+const t0 = Date.now();
 ensureDay(S, t0); ensureWeek(S, t0);
 if (unlocked(S, 'events')) facTick(S, t0);
 startLevel();
 resize(); // again: the text above the wall has its full height only now
-if (off && off.cash > 0) { S.cash += off.cash; overlay(`<h2 class="win">رجعت!</h2><p>جنودك ظلّوا يحرسون ${hms(off.use)}</p><div class="big">+${fmt(off.cash)} ●</div><button data-close="1">تمام</button>`); }
-if (S.login.pending) { const r = claimLogin(S); overlay(`<h2 class="win">مكافأة اليوم ${r.day}</h2><p>سلسلة دخولك: ${S.login.streak} يوم</p><div class="big">+${r.g} ◆</div>${r.chest ? '<p>+ صندوق قابليات!</p>' : ''}<button data-close="1">استلم</button>`); }
+dailyReward();
 showUnlocks(grantUnlocks(S));
 if (S.offer) showOffer(); else showPerk();
 save();

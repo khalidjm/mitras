@@ -29,7 +29,7 @@ for (let round = 0; round < 1500; round++) {
       else if (a === 5) buyCmd(S);
       else if (a === 6) equipSkill(S, Math.floor(Math.random() * 3), pick(SKIDS));
       else if (a === 7) buyPrestige(S, pick(PRIDS));
-      else if (a === 8) openChest(S, pick(Object.keys(CHEST)), true);
+      else if (a === 8) openChest(S, pick(Object.keys(CHEST)), pick(['stock', 'gems', 'free']));
       else if (a === 9) claimTask(S, pick(TASKS).id);
       else if (a === 10) { claimTaskBonus(S); claimAch(S, pick(ACH).id); }
       else if (a === 11) { facBuy(S, Math.floor(Math.random() * LINES.length)); if (Math.random() < .1) facRetool(S); }
